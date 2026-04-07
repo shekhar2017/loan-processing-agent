@@ -40,6 +40,12 @@ This system demonstrates a **production-ready multi-agent AI architecture** for 
 
 ## 🏗 Architecture
 
+### Technical Architecture with Azure Services
+
+![Azure Architecture](docs/architecture.svg)
+
+*Complete Azure architecture showing all services, agents, guardrails, and data flow*
+
 ### End-to-End System Architecture
 
 ```mermaid
