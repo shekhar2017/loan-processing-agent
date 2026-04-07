@@ -1,11 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850">
   <defs>
-    <!-- Azure Official Colors -->
-    <linearGradient id="azureBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#0078D4"/>
-      <stop offset="100%" style="stop-color:#005A9E"/>
-    </linearGradient>
-    
     <!-- Drop Shadow -->
     <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
       <feDropShadow dx="1" dy="2" stdDeviation="2" flood-opacity="0.15"/>
@@ -15,6 +9,11 @@
     <filter id="numberShadow">
       <feDropShadow dx="0" dy="1" stdDeviation="1" flood-opacity="0.3"/>
     </filter>
+    
+    <!-- Arrow Marker -->
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#323130"/>
+    </marker>
   </defs>
   
   <!-- White Background -->
@@ -32,25 +31,22 @@
   
   <!-- ==================== KNOWLEDGE SOURCES (Top) ==================== -->
   <g transform="translate(440, 60)">
-    <!-- Azure AI Search Icon -->
     <rect x="0" y="0" width="56" height="56" rx="4" fill="#fff" stroke="#e1dfdd" filter="url(#dropShadow)"/>
-    <svg x="8" y="8" width="40" height="40" viewBox="0 0 18 18">
-      <path fill="#0078D4" d="M15.5 7.5a6 6 0 1 0-2.12 4.58l3.54 3.54a.75.75 0 0 0 1.06-1.06l-3.54-3.54A6 6 0 0 0 15.5 7.5zm-6 4.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/>
-      <circle fill="#50E6FF" cx="9.5" cy="7.5" r="2"/>
-    </svg>
+    <!-- Search Icon -->
+    <circle cx="24" cy="24" r="12" fill="none" stroke="#0078D4" stroke-width="3"/>
+    <line x1="32" y1="32" x2="42" y2="42" stroke="#0078D4" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="5" fill="#50E6FF"/>
     <text x="28" y="75" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="500">Azure AI Search</text>
-    <text x="28" y="88" text-anchor="middle" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Knowledge &amp; Tools</text>
+    <text x="28" y="88" text-anchor="middle" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Knowledge and Tools</text>
   </g>
   
   <!-- ==================== APP SERVICE WEBSITE (Right) ==================== -->
   <g transform="translate(930, 180)">
-    <!-- App Service Icon -->
     <rect x="0" y="0" width="56" height="56" rx="4" fill="#fff" stroke="#e1dfdd" filter="url(#dropShadow)"/>
-    <svg x="8" y="8" width="40" height="40" viewBox="0 0 18 18">
-      <path fill="#0078D4" d="M9 1L1 5v8l8 4 8-4V5L9 1z"/>
-      <path fill="#50E6FF" d="M9 1L1 5l8 4 8-4-8-4z"/>
-      <path fill="#fff" opacity="0.3" d="M9 9v8l8-4V5L9 9z"/>
-    </svg>
+    <!-- App Service Icon - hexagon shape -->
+    <polygon points="28,8 48,18 48,38 28,48 8,38 8,18" fill="#0078D4"/>
+    <polygon points="28,8 48,18 28,28 8,18" fill="#50E6FF"/>
+    <polygon points="28,28 48,18 48,38 28,48" fill="#005A9E"/>
     <text x="28" y="75" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="500">App Service</text>
     <text x="28" y="88" text-anchor="middle" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Web Frontend</text>
   </g>
@@ -79,211 +75,200 @@
   
   <!-- ==================== CONTAINER APPS (Center) ==================== -->
   <g transform="translate(480, 180)">
+    <rect x="0" y="0" width="160" height="100" rx="6" fill="#fff" stroke="#0078D4" stroke-width="2" filter="url(#dropShadow)"/>
+    
     <!-- Container Apps Icon -->
-    <rect x="0" y="0" width="140" height="90" rx="6" fill="#fff" stroke="#0078D4" stroke-width="2" filter="url(#dropShadow)"/>
+    <rect x="12" y="15" width="14" height="16" rx="2" fill="#0078D4"/>
+    <rect x="30" y="15" width="14" height="16" rx="2" fill="#0078D4"/>
+    <rect x="12" y="8" width="32" height="5" rx="1" fill="#50E6FF"/>
+    <rect x="12" y="33" width="32" height="5" rx="1" fill="#50E6FF"/>
     
-    <!-- Container Apps SVG Icon -->
-    <svg x="10" y="12" width="36" height="36" viewBox="0 0 18 18">
-      <rect x="1" y="5" width="7" height="8" rx="1" fill="#0078D4"/>
-      <rect x="10" y="5" width="7" height="8" rx="1" fill="#0078D4"/>
-      <rect x="1" y="1" width="16" height="3" rx="1" fill="#50E6FF"/>
-      <rect x="1" y="14" width="16" height="3" rx="1" fill="#50E6FF"/>
-    </svg>
+    <text x="55" y="20" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600">Container Apps</text>
+    <text x="55" y="35" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Multi-Agent Orchestrator</text>
     
-    <text x="50" y="25" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600">Container Apps</text>
-    <text x="50" y="40" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Multi-Agent Orchestrator</text>
+    <!-- Agent icons row -->
+    <rect x="12" y="55" width="28" height="28" rx="4" fill="#0078D4"/>
+    <text x="26" y="74" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600">T</text>
     
-    <!-- Agent icons -->
-    <g transform="translate(15, 55)">
-      <rect x="0" y="0" width="22" height="22" rx="3" fill="#0078D4"/>
-      <text x="11" y="15" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="10">🔀</text>
-      
-      <rect x="28" y="0" width="22" height="22" rx="3" fill="#5C2D91"/>
-      <text x="39" y="15" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="10">👤</text>
-      
-      <rect x="56" y="0" width="22" height="22" rx="3" fill="#008272"/>
-      <text x="67" y="15" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="10">📄</text>
-      
-      <rect x="84" y="0" width="22" height="22" rx="3" fill="#D83B01"/>
-      <text x="95" y="15" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="10">💰</text>
-    </g>
+    <rect x="46" y="55" width="28" height="28" rx="4" fill="#5C2D91"/>
+    <text x="60" y="74" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600">P</text>
+    
+    <rect x="80" y="55" width="28" height="28" rx="4" fill="#008272"/>
+    <text x="94" y="74" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600">D</text>
+    
+    <rect x="114" y="55" width="28" height="28" rx="4" fill="#D83B01"/>
+    <text x="128" y="74" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600">L</text>
+  </g>
+  
+  <!-- Agent Legend -->
+  <g transform="translate(480, 290)">
+    <text x="0" y="0" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="9">T=Triage  P=Profile  D=Document  L=Loan</text>
   </g>
   
   <!-- Number 2 -->
-  <circle cx="630" cy="180" r="14" fill="#D13438" filter="url(#numberShadow)"/>
-  <text x="630" y="185" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">2</text>
+  <circle cx="650" cy="175" r="14" fill="#D13438" filter="url(#numberShadow)"/>
+  <text x="650" y="180" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">2</text>
   
   <!-- Arrow: App Service to Container Apps -->
-  <path d="M930 230 L850 230 L700 230 L630 230" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
-  <defs>
-    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <polygon points="0 0, 8 3, 0 6" fill="#323130"/>
-    </marker>
-  </defs>
+  <path d="M930 230 L850 230 L700 230 L650 230" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
   
   <!-- Arrow: Container Apps to Knowledge -->
-  <path d="M520 180 L490 130" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M540 180 L490 130" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
   
   <!-- ==================== GUARDRAILS ENGINE ==================== -->
-  <g transform="translate(280, 300)">
-    <rect x="0" y="0" width="140" height="80" rx="6" fill="#fff" stroke="#D13438" stroke-width="2" filter="url(#dropShadow)"/>
+  <g transform="translate(280, 310)">
+    <rect x="0" y="0" width="160" height="90" rx="6" fill="#fff" stroke="#D13438" stroke-width="2" filter="url(#dropShadow)"/>
     
     <!-- Shield Icon -->
-    <svg x="10" y="12" width="32" height="32" viewBox="0 0 18 18">
-      <path fill="#D13438" d="M9 1L2 4v5c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V4L9 1z"/>
-      <path fill="#fff" d="M9 3l5 2.2v4c0 3.3-2.2 5.5-5 6.8-2.8-1.3-5-3.5-5-6.8V5.2L9 3z"/>
-      <path fill="#D13438" d="M8 10.5l-2-2 1-1 1 1 3-3 1 1-4 4z"/>
-    </svg>
+    <path d="M30 12 L15 20 L15 35 C15 45 22 52 30 55 C38 52 45 45 45 35 L45 20 Z" fill="#D13438"/>
+    <path d="M30 18 L20 24 L20 34 C20 41 25 46 30 48 C35 46 40 41 40 34 L40 24 Z" fill="#fff"/>
+    <path d="M27 36 L24 33 L26 31 L27 32 L33 26 L35 28 Z" fill="#D13438"/>
     
-    <text x="48" y="25" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600">Guardrails</text>
-    <text x="48" y="40" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">3-Layer Security</text>
+    <text x="55" y="25" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600">Guardrails</text>
+    <text x="55" y="40" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">3-Layer Security</text>
     
-    <g transform="translate(10, 52)">
-      <rect x="0" y="0" width="35" height="16" rx="2" fill="#FDE7E9"/>
-      <text x="17" y="11" text-anchor="middle" fill="#A4262C" font-family="Segoe UI, sans-serif" font-size="8">Input</text>
+    <g transform="translate(12, 55)">
+      <rect x="0" y="0" width="40" height="18" rx="3" fill="#FDE7E9"/>
+      <text x="20" y="13" text-anchor="middle" fill="#A4262C" font-family="Segoe UI, sans-serif" font-size="9">Input</text>
       
-      <rect x="40" y="0" width="35" height="16" rx="2" fill="#DEECF9"/>
-      <text x="57" y="11" text-anchor="middle" fill="#0078D4" font-family="Segoe UI, sans-serif" font-size="8">Agent</text>
+      <rect x="45" y="0" width="40" height="18" rx="3" fill="#DEECF9"/>
+      <text x="65" y="13" text-anchor="middle" fill="#0078D4" font-family="Segoe UI, sans-serif" font-size="9">Agent</text>
       
-      <rect x="80" y="0" width="40" height="16" rx="2" fill="#DFF6DD"/>
-      <text x="100" y="11" text-anchor="middle" fill="#107C10" font-family="Segoe UI, sans-serif" font-size="8">Quality</text>
+      <rect x="90" y="0" width="45" height="18" rx="3" fill="#DFF6DD"/>
+      <text x="112" y="13" text-anchor="middle" fill="#107C10" font-family="Segoe UI, sans-serif" font-size="9">Quality</text>
     </g>
   </g>
   
   <!-- Arrow: Container Apps to Guardrails -->
-  <path d="M480 270 L420 300" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M480 280 L440 310" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
   
   <!-- ==================== AZURE COSMOS DB (Left) ==================== -->
-  <g transform="translate(150, 230)">
-    <!-- Cosmos DB Icon -->
+  <g transform="translate(150, 200)">
     <rect x="0" y="0" width="56" height="56" rx="4" fill="#fff" stroke="#e1dfdd" filter="url(#dropShadow)"/>
-    <svg x="8" y="8" width="40" height="40" viewBox="0 0 18 18">
-      <ellipse cx="9" cy="9" rx="8" ry="4" fill="#0078D4"/>
-      <ellipse cx="9" cy="9" rx="8" ry="4" fill="none" stroke="#50E6FF" stroke-width="1" transform="rotate(60 9 9)"/>
-      <ellipse cx="9" cy="9" rx="8" ry="4" fill="none" stroke="#50E6FF" stroke-width="1" transform="rotate(-60 9 9)"/>
-      <circle cx="9" cy="9" r="2" fill="#50E6FF"/>
-    </svg>
+    <!-- Cosmos DB Icon - atom style -->
+    <ellipse cx="28" cy="28" rx="20" ry="8" fill="none" stroke="#0078D4" stroke-width="2"/>
+    <ellipse cx="28" cy="28" rx="20" ry="8" fill="none" stroke="#50E6FF" stroke-width="2" transform="rotate(60 28 28)"/>
+    <ellipse cx="28" cy="28" rx="20" ry="8" fill="none" stroke="#50E6FF" stroke-width="2" transform="rotate(-60 28 28)"/>
+    <circle cx="28" cy="28" r="5" fill="#0078D4"/>
     <text x="28" y="75" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="500">Azure Cosmos DB</text>
   </g>
   
   <!-- Number 4 -->
-  <circle cx="250" cy="240" r="14" fill="#D13438" filter="url(#numberShadow)"/>
-  <text x="250" y="245" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">4</text>
+  <circle cx="250" cy="210" r="14" fill="#D13438" filter="url(#numberShadow)"/>
+  <text x="250" y="215" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">4</text>
   
   <!-- Arrow: Container Apps to Cosmos DB -->
-  <path d="M480 250 L260 260" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M480 240 L260 230" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
   
   <!-- Data label -->
-  <text x="280" y="310" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Stores all loan data,</text>
-  <text x="280" y="323" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">applications and history</text>
+  <text x="150" y="290" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Stores all loan data,</text>
+  <text x="150" y="303" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">applications and history</text>
   
   <!-- ==================== MICROSOFT FOUNDRY (Left Bottom) ==================== -->
-  <g transform="translate(150, 400)">
-    <!-- Foundry Icon -->
-    <rect x="0" y="0" width="80" height="80" rx="4" fill="#fff" stroke="#e1dfdd" filter="url(#dropShadow)"/>
-    <svg x="10" y="10" width="60" height="45" viewBox="0 0 24 18">
-      <path fill="#0078D4" d="M12 0L0 7v10l12 7 12-7V7L12 0z"/>
-      <path fill="#50E6FF" d="M12 0L0 7l12 7 12-7L12 0z"/>
-      <circle cx="12" cy="10" r="4" fill="#fff"/>
-      <circle cx="12" cy="10" r="2" fill="#0078D4"/>
-    </svg>
-    <text x="40" y="70" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="10" font-weight="500">Microsoft Foundry</text>
+  <g transform="translate(150, 420)">
+    <rect x="0" y="0" width="100" height="80" rx="4" fill="#fff" stroke="#e1dfdd" filter="url(#dropShadow)"/>
+    <!-- AI/Brain Icon -->
+    <polygon points="50,15 30,28 30,52 50,65 70,52 70,28" fill="#0078D4"/>
+    <polygon points="50,15 30,28 50,40 70,28" fill="#50E6FF"/>
+    <circle cx="50" cy="40" r="8" fill="#fff"/>
+    <circle cx="50" cy="40" r="4" fill="#0078D4"/>
+    <text x="50" y="95" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="500">Microsoft Foundry</text>
+    <text x="50" y="110" text-anchor="middle" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">GPT-4o Model</text>
   </g>
-  <text x="190" y="500" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="500">GPT-4o Model</text>
   
   <!-- Number 3 -->
-  <circle cx="270" cy="420" r="14" fill="#D13438" filter="url(#numberShadow)"/>
-  <text x="270" y="425" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">3</text>
+  <circle cx="280" cy="450" r="14" fill="#D13438" filter="url(#numberShadow)"/>
+  <text x="280" y="455" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">3</text>
   
   <!-- Arrow: Container Apps to Foundry -->
-  <path d="M480 270 L350 380 L270 430" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M480 280 L350 400 L280 450" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
   
   <!-- ==================== CONTAINER REGISTRY (Center Bottom) ==================== -->
-  <g transform="translate(540, 420)">
-    <!-- Container Registry Icon -->
+  <g transform="translate(540, 440)">
     <rect x="0" y="0" width="56" height="56" rx="4" fill="#fff" stroke="#e1dfdd" filter="url(#dropShadow)"/>
-    <svg x="8" y="8" width="40" height="40" viewBox="0 0 18 18">
-      <rect x="1" y="1" width="16" height="16" rx="2" fill="#0078D4"/>
-      <rect x="3" y="3" width="5" height="5" rx="1" fill="#fff"/>
-      <rect x="10" y="3" width="5" height="5" rx="1" fill="#fff"/>
-      <rect x="3" y="10" width="5" height="5" rx="1" fill="#fff"/>
-      <rect x="10" y="10" width="5" height="5" rx="1" fill="#50E6FF"/>
-    </svg>
+    <!-- Container Registry Icon - grid of squares -->
+    <rect x="10" y="10" width="16" height="16" rx="2" fill="#0078D4"/>
+    <rect x="30" y="10" width="16" height="16" rx="2" fill="#0078D4"/>
+    <rect x="10" y="30" width="16" height="16" rx="2" fill="#0078D4"/>
+    <rect x="30" y="30" width="16" height="16" rx="2" fill="#50E6FF"/>
     <text x="28" y="75" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="500">Container Registry</text>
   </g>
   
   <!-- Number 5 -->
-  <circle cx="530" cy="435" r="14" fill="#D13438" filter="url(#numberShadow)"/>
-  <text x="530" y="440" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">5</text>
+  <circle cx="530" cy="460" r="14" fill="#D13438" filter="url(#numberShadow)"/>
+  <text x="530" y="465" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">5</text>
   
   <!-- Arrow: Container Registry to Container Apps -->
-  <path d="M568 420 L560 290" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M568 440 L560 290" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
   
   <!-- Label for images -->
-  <text x="700" y="380" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Images for multi-agent</text>
-  <text x="700" y="393" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">orchestrator and API</text>
+  <text x="700" y="400" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Images for multi-agent</text>
+  <text x="700" y="413" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">orchestrator and API</text>
   
   <!-- Arrow label line -->
-  <path d="M690 385 L610 430" stroke="#605e5c" stroke-width="1" stroke-dasharray="3,2" fill="none"/>
+  <path d="M690 405 L610 450" stroke="#605e5c" stroke-width="1" stroke-dasharray="3,2" fill="none"/>
   
   <!-- ==================== APPLICATION INSIGHTS (Right) ==================== -->
-  <g transform="translate(780, 320)">
-    <!-- App Insights Icon -->
+  <g transform="translate(780, 340)">
     <rect x="0" y="0" width="56" height="56" rx="4" fill="#fff" stroke="#e1dfdd" filter="url(#dropShadow)"/>
-    <svg x="8" y="8" width="40" height="40" viewBox="0 0 18 18">
-      <circle cx="9" cy="9" r="8" fill="#652D90"/>
-      <path fill="#fff" d="M9 3v6h4" stroke="#fff" stroke-width="1.5" fill="none"/>
-      <circle cx="9" cy="9" r="1.5" fill="#fff"/>
-      <path fill="#B4A0FF" d="M5 14h8v1H5z"/>
-    </svg>
+    <!-- App Insights Icon - clock/chart -->
+    <circle cx="28" cy="28" r="20" fill="#652D90"/>
+    <path d="M28 14 L28 28 L38 28" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="28" cy="28" r="4" fill="#B4A0FF"/>
+    <rect x="20" y="42" width="16" height="3" fill="#B4A0FF"/>
     <text x="28" y="75" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="500">Application</text>
     <text x="28" y="88" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="500">Insights</text>
   </g>
   
   <!-- Arrow: Container Apps to App Insights -->
-  <path d="M620 260 L760 340" stroke="#323130" stroke-width="1.5" stroke-dasharray="4,2" fill="none" marker-end="url(#arrowhead)"/>
-  <text x="700" y="290" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Telemetry &amp;</text>
-  <text x="700" y="303" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Token Tracking</text>
+  <path d="M640 260 L760 360" stroke="#323130" stroke-width="1.5" stroke-dasharray="4,2" fill="none" marker-end="url(#arrowhead)"/>
+  <text x="710" y="300" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Telemetry and</text>
+  <text x="710" y="313" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">Token Tracking</text>
   
   <!-- ==================== SOURCE REPOSITORY (Bottom Left) ==================== -->
-  <g transform="translate(330, 570)">
-    <!-- GitHub Icon -->
+  <g transform="translate(330, 580)">
     <rect x="0" y="0" width="56" height="56" rx="4" fill="#fff" stroke="#e1dfdd" filter="url(#dropShadow)"/>
-    <svg x="8" y="8" width="40" height="40" viewBox="0 0 24 24">
-      <path fill="#24292E" d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-    </svg>
+    <!-- GitHub Icon - octocat simplified -->
+    <circle cx="28" cy="28" r="20" fill="#24292E"/>
+    <circle cx="28" cy="24" r="10" fill="#fff"/>
+    <ellipse cx="23" cy="22" rx="3" ry="4" fill="#24292E"/>
+    <ellipse cx="33" cy="22" rx="3" ry="4" fill="#24292E"/>
+    <path d="M20 40 Q28 48 36 40" stroke="#fff" stroke-width="2" fill="none"/>
     <text x="28" y="75" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="500">Source Repository</text>
     <text x="28" y="88" text-anchor="middle" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="10">GitHub</text>
   </g>
   
   <!-- ==================== DOCKER (Bottom Center) ==================== -->
-  <g transform="translate(540, 570)">
-    <!-- Docker Icon -->
+  <g transform="translate(540, 580)">
     <rect x="0" y="0" width="56" height="56" rx="4" fill="#fff" stroke="#e1dfdd" filter="url(#dropShadow)"/>
-    <svg x="8" y="10" width="40" height="32" viewBox="0 0 24 18">
-      <path fill="#2496ED" d="M23.763 8.019c-.127-.09-.837-.548-2.455-.548-.395 0-.79.036-1.176.108-.24-1.55-1.346-2.304-1.4-2.34l-.28-.18-.198.27c-.252.36-.435.756-.535 1.17-.19.792-.076 1.539.324 2.178-.48.27-1.26.333-1.418.342H.94c-.47 0-.85.37-.863.837-.036 1.548.24 3.093.81 4.527.66 1.602 1.638 2.787 2.91 3.516 1.422.81 3.74 1.275 6.39 1.275 1.188 0 2.382-.108 3.552-.324 1.638-.306 3.216-.882 4.68-1.71 1.212-.702 2.304-1.56 3.252-2.556 1.59-1.674 2.538-3.552 3.15-5.184h.273c1.692 0 2.736-.666 3.312-1.224.384-.36.672-.81.84-1.314l.12-.36-.234-.153zM2.4 10.305h1.98c.096 0 .174-.078.174-.174V8.25c0-.096-.078-.174-.174-.174H2.4c-.096 0-.174.078-.174.174v1.881c0 .096.078.174.174.174zm2.7 0h1.98c.096 0 .174-.078.174-.174V8.25c0-.096-.078-.174-.174-.174H5.1c-.096 0-.174.078-.174.174v1.881c0 .096.078.174.174.174zm2.73 0h1.98c.096 0 .174-.078.174-.174V8.25c0-.096-.078-.174-.174-.174H7.83c-.096 0-.174.078-.174.174v1.881c0 .096.078.174.174.174zm2.7 0h1.98c.096 0 .174-.078.174-.174V8.25c0-.096-.078-.174-.174-.174h-1.98c-.096 0-.174.078-.174.174v1.881c0 .096.078.174.174.174zM5.1 7.65h1.98c.096 0 .174-.078.174-.174V5.595c0-.096-.078-.174-.174-.174H5.1c-.096 0-.174.078-.174.174v1.881c0 .096.078.174.174.174zm2.73 0h1.98c.096 0 .174-.078.174-.174V5.595c0-.096-.078-.174-.174-.174H7.83c-.096 0-.174.078-.174.174v1.881c0 .096.078.174.174.174zm2.7 0h1.98c.096 0 .174-.078.174-.174V5.595c0-.096-.078-.174-.174-.174h-1.98c-.096 0-.174.078-.174.174v1.881c0 .096.078.174.174.174zm0-2.655h1.98c.096 0 .174-.078.174-.174V2.94c0-.096-.078-.174-.174-.174h-1.98c-.096 0-.174.078-.174.174v1.881c0 .096.078.174.174.174zm2.73 5.31h1.98c.096 0 .174-.078.174-.174V8.25c0-.096-.078-.174-.174-.174h-1.98c-.096 0-.174.078-.174.174v1.881c0 .096.078.174.174.174z"/>
-    </svg>
+    <!-- Docker Icon - whale with containers -->
+    <ellipse cx="28" cy="35" rx="20" ry="12" fill="#2496ED"/>
+    <rect x="12" y="20" width="8" height="8" rx="1" fill="#fff"/>
+    <rect x="22" y="20" width="8" height="8" rx="1" fill="#fff"/>
+    <rect x="32" y="20" width="8" height="8" rx="1" fill="#fff"/>
+    <rect x="17" y="12" width="8" height="8" rx="1" fill="#fff"/>
+    <rect x="27" y="12" width="8" height="8" rx="1" fill="#fff"/>
     <text x="28" y="75" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="11" font-weight="500">Docker</text>
   </g>
   
   <!-- Number 6 -->
-  <circle cx="470" cy="590" r="14" fill="#D13438" filter="url(#numberShadow)"/>
-  <text x="470" y="595" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">6</text>
+  <circle cx="470" cy="610" r="14" fill="#D13438" filter="url(#numberShadow)"/>
+  <text x="470" y="615" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">6</text>
   
   <!-- Arrow: GitHub to Docker -->
-  <path d="M392 598 L530 598" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M392 610 L530 610" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
   
   <!-- Arrow: Docker to Container Registry -->
-  <path d="M568 570 L568 495" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+  <path d="M568 580 L568 515" stroke="#323130" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
   
   <!-- CI/CD Label -->
   <text x="460" y="720" text-anchor="middle" fill="#605e5c" font-family="Segoe UI, sans-serif" font-size="11">Container images generated automatically on code update</text>
   
   <!-- ==================== FLOW DESCRIPTION BOX ==================== -->
-  <g transform="translate(730, 500)">
-    <rect x="0" y="0" width="280" height="180" rx="8" fill="#fff" stroke="#e1dfdd" filter="url(#dropShadow)"/>
-    <text x="140" y="25" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600">Data Flow</text>
-    <line x1="20" y1="35" x2="260" y2="35" stroke="#e1dfdd" stroke-width="1"/>
+  <g transform="translate(730, 510)">
+    <rect x="0" y="0" width="260" height="170" rx="8" fill="#fff" stroke="#e1dfdd" filter="url(#dropShadow)"/>
+    <text x="130" y="25" text-anchor="middle" fill="#323130" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600">Data Flow</text>
+    <line x1="20" y1="35" x2="240" y2="35" stroke="#e1dfdd" stroke-width="1"/>
     
     <circle cx="30" cy="55" r="10" fill="#D13438"/>
     <text x="30" y="59" text-anchor="middle" fill="white" font-family="Segoe UI, sans-serif" font-size="10" font-weight="700">1</text>
@@ -308,13 +293,13 @@
   
   <!-- ==================== MICROSOFT AZURE LOGO ==================== -->
   <g transform="translate(30, 780)">
-    <!-- Azure Logo -->
-    <svg width="30" height="30" viewBox="0 0 96 96">
-      <path fill="#0078D4" d="M33.337 6.108L0 87.678h22.84l6.13-15.065h21.07L33.337 6.108zM41.387 60.012H27.4l13.987-35.017v35.017z"/>
-      <path fill="#0078D4" d="M81.388 6.108L48.05 87.678h22.84l6.13-15.065h21.07L81.388 6.108zM89.437 60.012H75.45l13.987-35.017v35.017z"/>
-    </svg>
-    <text x="40" y="15" fill="#0078D4" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">Microsoft</text>
-    <text x="40" y="35" fill="#0078D4" font-family="Segoe UI, sans-serif" font-size="18" font-weight="300">Azure</text>
+    <!-- Azure Logo simplified -->
+    <rect x="0" y="0" width="8" height="30" fill="#0078D4"/>
+    <rect x="12" y="0" width="8" height="30" fill="#0078D4"/>
+    <rect x="24" y="0" width="8" height="30" fill="#50E6FF"/>
+    <rect x="36" y="0" width="8" height="30" fill="#50E6FF"/>
+    <text x="55" y="12" fill="#0078D4" font-family="Segoe UI, sans-serif" font-size="16" font-weight="600">Microsoft</text>
+    <text x="55" y="30" fill="#0078D4" font-family="Segoe UI, sans-serif" font-size="16" font-weight="300">Azure</text>
   </g>
   
   <!-- Service Tags -->
