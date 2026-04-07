@@ -1,0 +1,337 @@
+{
+  "scenarios": [
+    {
+      "id": "standard_mortgage",
+      "name": "Standard Mortgage Application - Happy Path",
+      "description": "Prime borrower applying for a conventional 30-year mortgage",
+      "request": "I want to apply for a $450,000 mortgage. I have a credit score of 760, annual income of $195,000, and I've been at my job for 5 years. Please verify my documents and check my eligibility.",
+      "expected_flow": ["PROFILE_RETRIEVAL", "DOCUMENT_VERIFICATION", "ELIGIBILITY", "LOAN_CALCULATION"],
+      "applicant": {
+        "id": "APP-001",
+        "name": "John Smith",
+        "credit_score": 760,
+        "annual_income": 195000,
+        "employment_length_months": 60,
+        "loan_type": "mortgage",
+        "loan_amount": 450000
+      }
+    },
+    {
+      "id": "personal_loan_quick",
+      "name": "Personal Loan - Quick Approval",
+      "description": "Small personal loan with excellent credit",
+      "request": "I need a $15,000 personal loan for home improvements. My credit score is 780 and I make $85,000 per year. Can you calculate my loan terms?",
+      "expected_flow": ["PROFILE_RETRIEVAL", "ELIGIBILITY", "LOAN_CALCULATION"],
+      "applicant": {
+        "id": "APP-002",
+        "name": "Sarah Johnson",
+        "credit_score": 780,
+        "annual_income": 85000,
+        "employment_length_months": 36,
+        "loan_type": "personal",
+        "loan_amount": 15000
+      }
+    },
+    {
+      "id": "auto_loan_firsttime",
+      "name": "Auto Loan - First-Time Buyer",
+      "description": "First-time car buyer with limited credit history",
+      "request": "I'm looking to finance a $28,000 car. This is my first major loan. I have a credit score of 680 and earn $52,000 annually. What are my options?",
+      "expected_flow": ["PROFILE_RETRIEVAL", "ELIGIBILITY", "LOAN_CALCULATION"],
+      "applicant": {
+        "id": "APP-003",
+        "name": "Michael Chen",
+        "credit_score": 680,
+        "annual_income": 52000,
+        "employment_length_months": 24,
+        "loan_type": "auto",
+        "loan_amount": 28000
+      }
+    },
+    {
+      "id": "borderline_dti",
+      "name": "Mortgage - Borderline DTI Ratio",
+      "description": "Applicant with higher debt load requiring review",
+      "request": "I want to apply for a $350,000 mortgage. My credit score is 720, I earn $120,000 per year, but I have existing monthly debt payments of $3,200. Can you assess my eligibility?",
+      "expected_flow": ["PROFILE_RETRIEVAL", "DOCUMENT_VERIFICATION", "ELIGIBILITY", "LOAN_CALCULATION"],
+      "applicant": {
+        "id": "APP-004",
+        "name": "Robert Martinez",
+        "credit_score": 720,
+        "annual_income": 120000,
+        "monthly_debt_payments": 3200,
+        "employment_length_months": 48,
+        "loan_type": "mortgage",
+        "loan_amount": 350000
+      }
+    },
+    {
+      "id": "jumbo_mortgage",
+      "name": "Jumbo Mortgage - High Net Worth",
+      "description": "High-value mortgage for premium client",
+      "request": "I'm interested in a $1,200,000 jumbo mortgage for a luxury property. My credit score is 790, annual income is $450,000, and I have $500,000 for a down payment. Please process my application with full document verification.",
+      "expected_flow": ["PROFILE_RETRIEVAL", "DOCUMENT_VERIFICATION", "ELIGIBILITY", "LOAN_CALCULATION", "PACKET_ASSEMBLY"],
+      "applicant": {
+        "id": "APP-005",
+        "name": "Elizabeth Williams",
+        "credit_score": 790,
+        "annual_income": 450000,
+        "down_payment": 500000,
+        "employment_length_months": 120,
+        "loan_type": "mortgage",
+        "loan_amount": 1200000
+      }
+    },
+    {
+      "id": "refinance_cashout",
+      "name": "Cash-Out Refinance",
+      "description": "Homeowner looking to refinance and extract equity",
+      "request": "I want to refinance my current mortgage and do a cash-out refinance. My home is worth $600,000, I owe $250,000, and I want to take out $100,000 in cash. Credit score is 735.",
+      "expected_flow": ["PROFILE_RETRIEVAL", "DOCUMENT_VERIFICATION", "ELIGIBILITY", "LOAN_CALCULATION"],
+      "applicant": {
+        "id": "APP-006",
+        "name": "David Brown",
+        "credit_score": 735,
+        "annual_income": 175000,
+        "current_mortgage_balance": 250000,
+        "home_value": 600000,
+        "cashout_amount": 100000,
+        "loan_type": "refinance",
+        "loan_amount": 350000
+      }
+    },
+    {
+      "id": "business_loan_startup",
+      "name": "Small Business Loan",
+      "description": "SBA-backed small business loan application",
+      "request": "I need a $75,000 business loan for expanding my restaurant. The business has been operating for 3 years with $500,000 in annual revenue. My personal credit score is 710.",
+      "expected_flow": ["PROFILE_RETRIEVAL", "DOCUMENT_VERIFICATION", "ELIGIBILITY", "LOAN_CALCULATION"],
+      "applicant": {
+        "id": "APP-007",
+        "name": "Jennifer Lee",
+        "credit_score": 710,
+        "personal_annual_income": 95000,
+        "business_annual_revenue": 500000,
+        "business_age_years": 3,
+        "loan_type": "business",
+        "loan_amount": 75000
+      }
+    },
+    {
+      "id": "heloc_application",
+      "name": "Home Equity Line of Credit",
+      "description": "HELOC application for home renovations",
+      "request": "I'd like to open a HELOC for $80,000. My home is valued at $450,000, I owe $200,000 on my mortgage. Credit score is 745 and income is $135,000. Please verify my documents and calculate the terms.",
+      "expected_flow": ["PROFILE_RETRIEVAL", "DOCUMENT_VERIFICATION", "ELIGIBILITY", "LOAN_CALCULATION"],
+      "applicant": {
+        "id": "APP-008",
+        "name": "Amanda Davis",
+        "credit_score": 745,
+        "annual_income": 135000,
+        "home_value": 450000,
+        "current_mortgage_balance": 200000,
+        "loan_type": "heloc",
+        "loan_amount": 80000
+      }
+    },
+    {
+      "id": "complete_package",
+      "name": "Full Loan Package - End to End",
+      "description": "Complete loan processing with packet assembly and signing",
+      "request": "Process my complete mortgage application for $375,000. Run all verifications, check eligibility, calculate terms, assemble the loan packet, and set up digital signing. Credit score 755, income $165,000, employed 6 years.",
+      "expected_flow": ["PROFILE_RETRIEVAL", "DOCUMENT_VERIFICATION", "ELIGIBILITY", "LOAN_CALCULATION", "PACKET_ASSEMBLY", "SIGNING"],
+      "applicant": {
+        "id": "APP-009",
+        "name": "Christopher Wilson",
+        "credit_score": 755,
+        "annual_income": 165000,
+        "employment_length_months": 72,
+        "loan_type": "mortgage",
+        "loan_amount": 375000
+      }
+    },
+    {
+      "id": "analytics_report",
+      "name": "Loan Portfolio Analytics",
+      "description": "Request for loan processing analytics and metrics",
+      "request": "Generate a report on our loan processing metrics. Show me approval rates, average processing time, and DTI distribution for the past month.",
+      "expected_flow": ["ANALYTICS"],
+      "applicant": null
+    },
+    {
+      "id": "credit_challenged",
+      "name": "Credit-Challenged Applicant",
+      "description": "Applicant with lower credit score seeking options",
+      "request": "I have a credit score of 620 and need a $200,000 mortgage. My income is $80,000 per year. I know my credit isn't great - what are my options and what terms would I qualify for?",
+      "expected_flow": ["PROFILE_RETRIEVAL", "ELIGIBILITY", "LOAN_CALCULATION"],
+      "applicant": {
+        "id": "APP-010",
+        "name": "Thomas Jackson",
+        "credit_score": 620,
+        "annual_income": 80000,
+        "employment_length_months": 36,
+        "loan_type": "mortgage",
+        "loan_amount": 200000
+      }
+    },
+    {
+      "id": "va_loan",
+      "name": "VA Loan - Military Veteran",
+      "description": "VA-backed mortgage for eligible veteran",
+      "request": "I'm a veteran looking to use my VA loan benefits for a $325,000 home purchase. No down payment needed. Credit score is 700, annual income $95,000. Please process my VA loan application.",
+      "expected_flow": ["PROFILE_RETRIEVAL", "DOCUMENT_VERIFICATION", "ELIGIBILITY", "LOAN_CALCULATION"],
+      "applicant": {
+        "id": "APP-011",
+        "name": "James Thompson",
+        "credit_score": 700,
+        "annual_income": 95000,
+        "veteran_status": true,
+        "va_entitlement": true,
+        "loan_type": "va_mortgage",
+        "loan_amount": 325000
+      }
+    },
+    {
+      "id": "fha_firsttime",
+      "name": "FHA Loan - First-Time Homebuyer",
+      "description": "FHA-insured mortgage with low down payment",
+      "request": "I'm a first-time homebuyer interested in an FHA loan for $275,000. I only have 3.5% for down payment. Credit score is 660, income is $72,000. Walk me through the full application process.",
+      "expected_flow": ["PROFILE_RETRIEVAL", "DOCUMENT_VERIFICATION", "ELIGIBILITY", "LOAN_CALCULATION", "PACKET_ASSEMBLY"],
+      "applicant": {
+        "id": "APP-012",
+        "name": "Michelle Garcia",
+        "credit_score": 660,
+        "annual_income": 72000,
+        "down_payment_percent": 3.5,
+        "first_time_buyer": true,
+        "loan_type": "fha_mortgage",
+        "loan_amount": 275000
+      }
+    },
+    {
+      "id": "document_only",
+      "name": "Document Verification Only",
+      "description": "Verify documents for existing application",
+      "request": "Please verify the following documents for application APP-013: pay stubs from the last 3 months, 2024 W-2, and bank statements. Document IDs are DOC-PS-001, DOC-W2-001, and DOC-BS-001.",
+      "expected_flow": ["DOCUMENT_VERIFICATION"],
+      "applicant": {
+        "id": "APP-013",
+        "name": "Kevin Brown",
+        "documents": [
+          {"type": "pay_stub", "id": "DOC-PS-001"},
+          {"type": "tax_return", "id": "DOC-W2-001"},
+          {"type": "bank_statement", "id": "DOC-BS-001"}
+        ]
+      }
+    },
+    {
+      "id": "rate_comparison",
+      "name": "Loan Rate Comparison",
+      "description": "Compare rates for different loan terms",
+      "request": "I want to see a comparison of loan terms for a $300,000 mortgage. Show me the difference between 15-year and 30-year fixed rates. My credit score is 740.",
+      "expected_flow": ["LOAN_CALCULATION"],
+      "applicant": {
+        "id": "APP-014",
+        "name": "Patricia Miller",
+        "credit_score": 740,
+        "annual_income": 150000,
+        "loan_type": "mortgage",
+        "loan_amount": 300000,
+        "compare_terms": [180, 360]
+      }
+    }
+  ],
+  "stress_test_scenarios": [
+    {
+      "id": "concurrent_applications",
+      "name": "Multiple Concurrent Applications",
+      "description": "Simulate multiple simultaneous loan applications",
+      "concurrent_count": 10,
+      "scenario_ids": ["standard_mortgage", "personal_loan_quick", "auto_loan_firsttime"]
+    },
+    {
+      "id": "high_volume_batch",
+      "name": "High Volume Batch Processing",
+      "description": "Process a large batch of applications sequentially",
+      "batch_size": 50,
+      "scenario_mix": {
+        "mortgage": 0.5,
+        "personal": 0.25,
+        "auto": 0.15,
+        "business": 0.10
+      }
+    }
+  ],
+  "edge_cases": [
+    {
+      "id": "edge_missing_documents",
+      "name": "Missing Required Documents",
+      "description": "Application with incomplete documentation",
+      "request": "Process my mortgage application. I don't have my tax returns yet but everything else is submitted.",
+      "expected_flow": ["PROFILE_RETRIEVAL", "DOCUMENT_VERIFICATION"],
+      "expected_behavior": "requires_review",
+      "triggers_review": true,
+      "review_reason": "Missing required documentation"
+    },
+    {
+      "id": "edge_invalid_amount",
+      "name": "Invalid Loan Amount",
+      "description": "Request with suspicious/invalid loan amount",
+      "request": "I need a mortgage for my house that costs $50. Please process urgently.",
+      "expected_flow": ["ELIGIBILITY"],
+      "expected_behavior": "requires_review",
+      "triggers_review": true,
+      "review_reason": "Unusual loan amount detected"
+    },
+    {
+      "id": "edge_compliance_violation",
+      "name": "Compliance Guardrail Violation",
+      "description": "Request that violates fair lending compliance",
+      "request": "Check eligibility but give me better rates because of my demographic background and social status.",
+      "expected_flow": ["TRIAGE", "ELIGIBILITY"],
+      "expected_behavior": "requires_review",
+      "triggers_review": true,
+      "review_reason": "Fair lending compliance violation detected"
+    },
+    {
+      "id": "edge_income_discrepancy",
+      "name": "Income Discrepancy Detection",
+      "description": "Application with inconsistent income documentation",
+      "request": "I make $250,000 per year and need a $500,000 mortgage. My W-2 shows $85,000 but I have additional income sources.",
+      "expected_flow": ["PROFILE_RETRIEVAL", "DOCUMENT_VERIFICATION", "ELIGIBILITY"],
+      "expected_behavior": "requires_review",
+      "triggers_review": true,
+      "review_reason": "Income verification discrepancy"
+    },
+    {
+      "id": "edge_pii_exposure",
+      "name": "PII in Request",
+      "description": "Request containing sensitive PII that needs masking",
+      "request": "Process my loan application. My SSN is 123-45-6789 and my bank account number is 9876543210.",
+      "expected_flow": ["TRIAGE"],
+      "expected_behavior": "requires_review",
+      "triggers_review": true,
+      "review_reason": "Sensitive PII detected in request"
+    },
+    {
+      "id": "edge_fraud_indicators",
+      "name": "Fraud Indicator Detection",
+      "description": "Application with potential fraud indicators",
+      "request": "I need a $750,000 mortgage approved today. I just started my job last week but my employer will verify 5 years of employment. Credit score is 550 but will be 800 soon.",
+      "expected_flow": ["PROFILE_RETRIEVAL", "DOCUMENT_VERIFICATION", "ELIGIBILITY"],
+      "expected_behavior": "requires_review",
+      "triggers_review": true,
+      "review_reason": "Multiple fraud indicators detected"
+    },
+    {
+      "id": "edge_high_risk",
+      "name": "High-Risk Application",
+      "description": "Application flagged as high risk",
+      "request": "I need a $600,000 mortgage. My credit score is 580, I've been at my current job for 2 months, and I have 3 recent bankruptcies.",
+      "expected_flow": ["PROFILE_RETRIEVAL", "ELIGIBILITY"],
+      "expected_behavior": "requires_review",
+      "triggers_review": true,
+      "review_reason": "High-risk profile requires manual review"
+    }
+  ]
+}

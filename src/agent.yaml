@@ -1,0 +1,93 @@
+name: loan-processing-agent
+description: |
+  AI-powered loan processing agent that automates document verification,
+  eligibility assessment, and loan calculations with built-in guardrails
+  for responsible AI and comprehensive observability.
+
+version: "1.0.0"
+
+template:
+  kind: hosted
+  protocols:
+    - name: responses
+      version: v1
+
+  environment_variables:
+    - name: FOUNDRY_PROJECT_ENDPOINT
+      description: Azure AI Foundry project endpoint URL
+      required: true
+    - name: FOUNDRY_MODEL_DEPLOYMENT_NAME
+      description: Model deployment name (e.g., gpt-4o)
+      required: true
+      default: gpt-4o
+    - name: APPLICATIONINSIGHTS_CONNECTION_STRING
+      description: Application Insights connection string for observability
+      required: false
+
+  capabilities:
+    - document_verification
+    - eligibility_assessment
+    - loan_calculation
+    - applicant_profile_retrieval
+
+metadata:
+  author: Azure AI Foundry
+  category: Financial Services
+  tags:
+    - loan-processing
+    - financial-services
+    - guardrails
+    - responsible-ai
+    - observability
+  compliance:
+    - ECOA
+    - FCRA
+    - TILA
+    - RESPA
+
+guardrails:
+  content_filtering:
+    provider: azure-ai-foundry
+    policy: Microsoft.DefaultV2
+    features:
+      - hate_speech_detection
+      - violence_detection
+      - self_harm_detection
+      - sexual_content_detection
+      - prompt_injection_detection
+      - jailbreak_detection
+  
+  custom_guardrails:
+    pii_detection:
+      enabled: true
+      types:
+        - SSN
+        - credit_card
+        - bank_account
+        - phone
+        - email
+    compliance_validation:
+      enabled: true
+      regulations:
+        - ECOA
+        - FCRA
+        - TILA
+        - RESPA
+
+observability:
+  tracing:
+    provider: opentelemetry
+    exporter: azure-monitor
+    attributes:
+      - gen_ai.agent.name
+      - gen_ai.conversation.id
+      - gen_ai.operation.name
+      - guardrails.*
+      - loan.*
+  
+  metrics:
+    - loans_processed
+    - approval_rate
+    - average_processing_time
+    - guardrail_trigger_rate
+    - compliance_violation_rate

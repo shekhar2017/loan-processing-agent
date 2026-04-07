@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Runner - Loan Processing Agent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --success: #10b981;
+            --success-light: #34d399;
+            --warning: #f59e0b;
+            --warning-light: #fbbf24;
+            --danger: #ef4444;
+            --danger-light: #f87171;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-elevated: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #475569;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1a3e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        .navbar {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 16px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-value.text-success {
+            background: linear-gradient(135deg, var(--success-light), var(--success));
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        
+        .stat-value.text-danger {
+            background: linear-gradient(135deg, var(--danger-light), var(--danger));
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        
+        /* Scenario Cards */
+        .scenario-card {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .scenario-card:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+        
+        .scenario-card.selected {
+            border-color: var(--primary-light);
+            background: rgba(99, 102, 241, 0.2);
+        }
+        
+        .scenario-card.running {
+            border-color: var(--warning);
+            background: rgba(245, 158, 11, 0.15);
+            animation: runningPulse 1.5s infinite;
+        }
+        
+        .scenario-card.passed {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.15);
+        }
+        
+        .scenario-card.failed {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.15);
+        }
+        
+        @keyframes runningPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+        }
+        
+        /* Flow Badges */
+        .flow-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            margin: 2px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .flow-profile_retrieval, .flow-profile { background: #3b82f6; color: white; }
+        .flow-document_verification, .flow-document { background: #8b5cf6; color: white; }
+        .flow-eligibility { background: #f59e0b; color: white; }
+        .flow-loan_calculation, .flow-calculation { background: #10b981; color: white; }
+        .flow-packet_assembly, .flow-packet { background: #06b6d4; color: white; }
+        .flow-signing { background: #ec4899; color: white; }
+        .flow-analytics { background: #f97316; color: white; }
+        .flow-triage { background: #6366f1; color: white; }
+        
+        /* RUN BUTTONS - PROMINENT */
+        .run-controls {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 16px;
+            border: 2px solid var(--primary-light);
+        }
+        
+        .btn-run-primary {
+            background: linear-gradient(135deg, #22c55e, #16a34a) !important;
+            border: none !important;
+            color: white !important;
+            padding: 14px 32px !important;
+            font-size: 1.1rem !important;
+            font-weight: 700 !important;
+            border-radius: 12px !important;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+        }
+        
+        .btn-run-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.5);
+            background: linear-gradient(135deg, #16a34a, #15803d) !important;
+            color: white !important;
+        }
+        
+        .btn-run-primary:disabled {
+            opacity: 0.5;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-run-all {
+            background: linear-gradient(135deg, var(--warning), #d97706) !important;
+            border: none !important;
+            color: white !important;
+            padding: 14px 24px !important;
+            font-weight: 700 !important;
+            border-radius: 12px !important;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+        
+        .btn-run-all:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.5);
+            color: white !important;
+        }
+        
+        .btn-stop {
+            background: linear-gradient(135deg, var(--danger), #dc2626) !important;
+            border: none !important;
+            color: white !important;
+            padding: 14px 20px !important;
+            font-weight: 700 !important;
+            border-radius: 12px !important;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-stop:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.5);
+            color: white !important;
+        }
+        
+        .btn-stop:disabled {
+            opacity: 0.3;
+        }
+        
+        /* Execution Log */
+        .execution-log {
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.85rem;
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+        
+        .log-entry {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .log-time {
+            color: var(--text-secondary);
+            margin-right: 12px;
+            min-width: 80px;
+        }
+        
+        .log-success { color: var(--success-light); }
+        .log-error { color: var(--danger-light); }
+        .log-info { color: var(--primary-light); }
+        .log-warning { color: var(--warning-light); }
+        
+        /* Live Agent Panel */
+        .live-agent-panel {
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid var(--primary);
+            margin-bottom: 16px;
+        }
+        
+        .agent-flow-visualization {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 16px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            margin-top: 12px;
+            overflow-x: auto;
+        }
+        
+        .agent-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            border: 2px solid var(--border);
+            min-width: 90px;
+            transition: all 0.3s ease;
+        }
+        
+        .agent-node.active {
+            border-color: var(--warning);
+            background: rgba(245, 158, 11, 0.2);
+            animation: activeAgent 1s infinite;
+        }
+        
+        .agent-node.completed {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.2);
+        }
+        
+        .agent-node.failed {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.2);
+        }
+        
+        .agent-node.pending {
+            opacity: 0.5;
+        }
+        
+        @keyframes activeAgent {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(245, 158, 11, 0.3); }
+        }
+        
+        .agent-node-icon {
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+        }
+        
+        .agent-node-name {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            text-align: center;
+        }
+        
+        .agent-connector {
+            width: 30px;
+            height: 3px;
+            background: var(--border);
+            position: relative;
+        }
+        
+        .agent-connector.active {
+            background: linear-gradient(90deg, var(--success), var(--warning));
+        }
+        
+        .agent-connector::after {
+            content: '→';
+            position: absolute;
+            right: -8px;
+            top: -10px;
+            color: var(--text-secondary);
+        }
+        
+        .data-passing {
+            background: rgba(0,0,0,0.4);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.75rem;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        
+        /* Filter Buttons */
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            border: 2px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        /* Live Indicator */
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--success-light);
+            border: 1px solid var(--success);
+        }
+        
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+        
+        /* Result Panel */
+        .result-panel {
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 16px;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+        
+        .result-item {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--border);
+        }
+        
+        .result-item.success {
+            border-left-color: var(--success);
+        }
+        
+        .result-item.failed {
+            border-left-color: var(--danger);
+        }
+        
+        .category-filter {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        
+        /* Human Review Panel */
+        .review-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .review-panel {
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
+            border: 2px solid var(--danger);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .review-header {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .review-header h4 {
+            margin: 0;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .review-header .close-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .review-header .close-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+        
+        .review-content {
+            padding: 24px;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+        
+        .review-alert {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--danger);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .review-alert-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: var(--danger-light);
+            margin-bottom: 8px;
+        }
+        
+        .guardrail-violations {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .violation-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--danger);
+        }
+        
+        .violation-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .violation-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 14px;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .violation-icon.compliance { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .violation-icon.pii { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .violation-icon.injection { background: rgba(239, 68, 68, 0.2); color: var(--danger-light); }
+        .violation-icon.hallucination { background: rgba(168, 85, 247, 0.2); color: #a855f7; }
+        .violation-icon.fraud { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .violation-icon.accuracy { background: rgba(6, 182, 212, 0.2); color: #22d3ee; }
+        .violation-icon.safety { background: rgba(236, 72, 153, 0.2); color: #f472b6; }
+        
+        .violation-details h6 {
+            margin: 0 0 4px;
+            color: var(--text-primary);
+        }
+        
+        .violation-details p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .violation-details code {
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--danger-light);
+        }
+        
+        .review-context {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .review-context h6 {
+            margin: 0 0 12px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        
+        .context-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .context-item:last-child {
+            border-bottom: none;
+        }
+        
+        .context-label {
+            color: var(--text-secondary);
+        }
+        
+        .context-value {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        .review-actions {
+            padding: 20px 24px;
+            background: var(--bg-elevated);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        
+        .btn-approve {
+            background: linear-gradient(135deg, var(--success), #059669) !important;
+            border: none !important;
+            color: white !important;
+            padding: 12px 24px !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+            transition: all 0.2s;
+        }
+        
+        .btn-approve:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-reject {
+            background: linear-gradient(135deg, var(--danger), #dc2626) !important;
+            border: none !important;
+            color: white !important;
+            padding: 12px 24px !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+            transition: all 0.2s;
+        }
+        
+        .btn-reject:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+        
+        .btn-escalate {
+            background: linear-gradient(135deg, var(--warning), #d97706) !important;
+            border: none !important;
+            color: white !important;
+            padding: 12px 24px !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+            transition: all 0.2s;
+        }
+        
+        .btn-escalate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+        
+        .review-notes {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-primary);
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 16px;
+        }
+        
+        .review-notes:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .review-notes::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-bar {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark py-2 sticky-top">
+        <div class="container-fluid">
+            <div class="d-flex align-items-center">
+                <a class="navbar-brand mb-0 h1" href="/ui">
+                    <i class="bi bi-play-circle-fill me-2" style="color: var(--success);"></i>
+                    Test Runner
+                </a>
+                <span class="badge ms-2" style="background: var(--primary);">Demo Mode</span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="live-indicator" id="liveIndicator" style="display: none;">
+                    <span class="live-dot"></span>
+                    <span>RUNNING</span>
+                </div>
+                <a href="/ui" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-chat-dots me-1"></i> Chat
+                </a>
+                <a href="/dashboard" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-activity me-1"></i> Dashboard
+                </a>
+                <a href="/history" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-clock-history me-1"></i> History
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid py-4">
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-label">Total Scenarios</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="statSelected">0</div>
+                <div class="stat-label">Selected</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value text-success" id="statPassed">0</div>
+                <div class="stat-label">Passed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value text-danger" id="statFailed">0</div>
+                <div class="stat-label">Failed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="statDuration">0s</div>
+                <div class="stat-label">Total Time</div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left: Scenario List -->
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-list-check me-2"></i>Test Scenarios</span>
+                        <div>
+                            <button class="btn btn-sm btn-outline-primary me-2" onclick="selectAll()">
+                                <i class="bi bi-check-all"></i> Select All
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="clearSelection()">
+                                <i class="bi bi-x-lg"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Category Filter -->
+                        <div class="category-filter">
+                            <button class="filter-btn active" data-category="all">All</button>
+                            <button class="filter-btn" data-category="mortgage">Mortgage</button>
+                            <button class="filter-btn" data-category="personal">Personal</button>
+                            <button class="filter-btn" data-category="auto">Auto</button>
+                            <button class="filter-btn" data-category="business">Business</button>
+                            <button class="filter-btn" data-category="edge">Edge Cases</button>
+                        </div>
+
+                        <!-- Scenarios List -->
+                        <div id="scenariosList" style="max-height: 400px; overflow-y: auto;">
+                            <div class="text-center text-muted py-4">
+                                <i class="bi bi-hourglass-split fs-3"></i>
+                                <p class="mt-2">Loading scenarios...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RUN CONTROLS - PROMINENT -->
+                <div class="run-controls mt-3">
+                    <h5 class="text-white mb-3"><i class="bi bi-lightning-charge-fill me-2"></i>Run Tests</h5>
+                    <div class="d-flex gap-3">
+                        <button class="btn btn-run-primary flex-grow-1" id="btnRunSelected" onclick="runSelected()">
+                            <i class="bi bi-play-fill me-2"></i>RUN SELECTED
+                        </button>
+                        <button class="btn btn-run-all" id="btnRunAll" onclick="runAll()">
+                            <i class="bi bi-skip-forward-fill me-1"></i>ALL
+                        </button>
+                        <button class="btn btn-stop" id="btnStop" onclick="stopExecution()" disabled>
+                            <i class="bi bi-stop-fill fs-5"></i>
+                        </button>
+                    </div>
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="chkContinueOnFail" checked>
+                        <label class="form-check-label text-white-50" for="chkContinueOnFail">
+                            Continue on failure
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Execution & Live View -->
+            <div class="col-lg-7">
+                <!-- Live Agent Handoff Panel -->
+                <div class="live-agent-panel" id="liveAgentPanel">
+                    <h6 class="mb-0 d-flex align-items-center">
+                        <i class="bi bi-broadcast me-2" style="color: var(--warning);"></i>
+                        Live Agent Handoff
+                        <span class="badge ms-2" style="background: var(--bg-elevated);" id="currentAgent">Waiting...</span>
+                    </h6>
+                    <div class="agent-flow-visualization" id="agentFlow">
+                        <div class="text-muted text-center w-100 py-3">
+                            <i class="bi bi-diagram-3 fs-3"></i>
+                            <p class="mb-0 mt-2">Start a test to see live agent flow</p>
+                        </div>
+                    </div>
+                    <div class="data-passing" id="dataPassing" style="display: none;">
+                        <div class="text-muted small mb-1"><i class="bi bi-arrow-right-circle me-1"></i>Data being passed:</div>
+                        <pre id="dataContent" class="mb-0 text-success"></pre>
+                    </div>
+                </div>
+                
+                <!-- Execution Log -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <i class="bi bi-terminal me-2"></i>Execution Log
+                    </div>
+                    <div class="card-body">
+                        <div class="execution-log" id="executionLog">
+                            <div class="text-muted">Select scenarios and click <strong style="color: #22c55e;">RUN</strong> to start testing...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result Details -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-file-earmark-check me-2"></i>Results</span>
+                        <button class="btn btn-sm btn-outline-primary" onclick="exportResults()">
+                            <i class="bi bi-download me-1"></i>Export JSON
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="result-panel" id="resultPanel">
+                            <div class="text-center text-muted py-4">
+                                <i class="bi bi-clipboard-data fs-3"></i>
+                                <p class="mt-2">Run tests to see results</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Human Review Panel (Hidden by default) -->
+    <div class="review-overlay" id="reviewOverlay" style="display: none;">
+        <div class="review-panel">
+            <div class="review-header">
+                <h4>
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    Human Review Required
+                </h4>
+                <button class="close-btn" onclick="closeReviewPanel()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="review-content">
+                <div class="review-alert">
+                    <div class="review-alert-title">
+                        <i class="bi bi-shield-exclamation"></i>
+                        <span id="reviewAlertTitle">Guardrail Triggered</span>
+                    </div>
+                    <p class="mb-0 text-secondary" id="reviewAlertMessage">
+                        This evaluation requires human review before proceeding.
+                    </p>
+                </div>
+
+                <div class="guardrail-violations" id="violationsList">
+                    <!-- Violations populated dynamically -->
+                </div>
+
+                <div class="review-context">
+                    <h6><i class="bi bi-info-circle me-2"></i>Context</h6>
+                    <div class="context-item">
+                        <span class="context-label">Scenario</span>
+                        <span class="context-value" id="reviewScenario">-</span>
+                    </div>
+                    <div class="context-item">
+                        <span class="context-label">Agent</span>
+                        <span class="context-value" id="reviewAgent">-</span>
+                    </div>
+                    <div class="context-item">
+                        <span class="context-label">Timestamp</span>
+                        <span class="context-value" id="reviewTimestamp">-</span>
+                    </div>
+                    <div class="context-item">
+                        <span class="context-label">Run ID</span>
+                        <span class="context-value" id="reviewRunId">-</span>
+                    </div>
+                </div>
+
+                <textarea class="review-notes" id="reviewNotes" placeholder="Add notes about your review decision (optional)..."></textarea>
+            </div>
+            <div class="review-actions">
+                <button class="btn btn-escalate" onclick="escalateReview()">
+                    <i class="bi bi-arrow-up-circle me-2"></i>Escalate
+                </button>
+                <button class="btn btn-reject" onclick="rejectReview()">
+                    <i class="bi bi-x-circle me-2"></i>Reject
+                </button>
+                <button class="btn btn-approve" onclick="approveReview()">
+                    <i class="bi bi-check-circle me-2"></i>Approve & Continue
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = '';
+        let scenarios = [];
+        let selectedScenarios = new Set();
+        let testResults = [];
+        let isRunning = false;
+        let shouldStop = false;
+        let eventSource = null;
+        let currentRunId = null;
+        let pendingReview = null;
+        let reviewResolve = null;
+
+        // Agent icons mapping
+        const agentIcons = {
+            'TRIAGE': 'bi-signpost-2',
+            'PROFILE_RETRIEVAL': 'bi-person-badge',
+            'DOCUMENT_VERIFICATION': 'bi-file-earmark-check',
+            'ELIGIBILITY': 'bi-clipboard-check',
+            'LOAN_CALCULATION': 'bi-calculator',
+            'PACKET_ASSEMBLY': 'bi-folder2-open',
+            'SIGNING': 'bi-pen',
+            'ANALYTICS': 'bi-graph-up'
+        };
+
+        // =====================================================================
+        // Human Review Functions
+        // =====================================================================
+        function showReviewPanel(reviewData) {
+            pendingReview = reviewData;
+            
+            // Set alert info
+            document.getElementById('reviewAlertTitle').textContent = reviewData.title || 'Guardrail Triggered';
+            document.getElementById('reviewAlertMessage').textContent = reviewData.message || 'This evaluation requires human review.';
+            
+            // Set context
+            document.getElementById('reviewScenario').textContent = reviewData.scenario || '-';
+            document.getElementById('reviewAgent').textContent = reviewData.agent || '-';
+            document.getElementById('reviewTimestamp').textContent = new Date().toLocaleString();
+            document.getElementById('reviewRunId').textContent = reviewData.runId || currentRunId || '-';
+            
+            // Render violations
+            const violationsList = document.getElementById('violationsList');
+            violationsList.innerHTML = (reviewData.violations || []).map(v => `
+                <div class="violation-item">
+                    <div class="violation-icon ${v.type || 'compliance'}">
+                        <i class="bi bi-${getViolationIcon(v.type)}"></i>
+                    </div>
+                    <div class="violation-details">
+                        <h6>${v.title || v.type}</h6>
+                        <p>${v.description || 'No details provided'}</p>
+                        ${v.value ? `<div class="mt-2"><code>${v.value}</code></div>` : ''}
+                    </div>
+                </div>
+            `).join('') || '<p class="text-muted">No specific violations detected</p>';
+            
+            // Clear previous notes
+            document.getElementById('reviewNotes').value = '';
+            
+            // Show panel
+            document.getElementById('reviewOverlay').style.display = 'flex';
+            
+            // Return promise for async handling
+            return new Promise((resolve) => {
+                reviewResolve = resolve;
+            });
+        }
+        
+        function getViolationIcon(type) {
+            const icons = {
+                'compliance': 'clipboard-x',
+                'pii': 'person-badge',
+                'injection': 'shield-x',
+                'hallucination': 'chat-square-dots',
+                'safety': 'exclamation-octagon',
+                'accuracy': 'bullseye',
+                'fraud': 'exclamation-diamond'
+            };
+            return icons[type] || 'exclamation-triangle';
+        }
+        
+        function closeReviewPanel() {
+            document.getElementById('reviewOverlay').style.display = 'none';
+            if (reviewResolve) {
+                reviewResolve({ action: 'cancelled', notes: '' });
+                reviewResolve = null;
+            }
+            pendingReview = null;
+        }
+        
+        function approveReview() {
+            const notes = document.getElementById('reviewNotes').value;
+            addLog('success', `✅ Human approved: ${pendingReview?.scenario || 'Unknown'}`);
+            document.getElementById('reviewOverlay').style.display = 'none';
+            if (reviewResolve) {
+                reviewResolve({ action: 'approved', notes: notes });
+                reviewResolve = null;
+            }
+            pendingReview = null;
+        }
+        
+        function rejectReview() {
+            const notes = document.getElementById('reviewNotes').value;
+            addLog('error', `❌ Human rejected: ${pendingReview?.scenario || 'Unknown'}`);
+            document.getElementById('reviewOverlay').style.display = 'none';
+            if (reviewResolve) {
+                reviewResolve({ action: 'rejected', notes: notes });
+                reviewResolve = null;
+            }
+            pendingReview = null;
+        }
+        
+        function escalateReview() {
+            const notes = document.getElementById('reviewNotes').value;
+            addLog('warning', `⚠️ Escalated for review: ${pendingReview?.scenario || 'Unknown'}`);
+            document.getElementById('reviewOverlay').style.display = 'none';
+            if (reviewResolve) {
+                reviewResolve({ action: 'escalated', notes: notes });
+                reviewResolve = null;
+            }
+            pendingReview = null;
+        }
+        
+        // Simulate guardrail check (for demo)
+        async function checkGuardrails(scenario, result) {
+            // Trigger review panel for edge cases, compliance scenarios, or explicit triggers
+            const needsReview = 
+                scenario.triggers_review === true ||
+                scenario.id?.includes('edge') || 
+                scenario.id?.includes('compliance') ||
+                scenario.expected_behavior === 'requires_review' ||
+                (result.guardrails && !result.guardrails.compliance_passed);
+            
+            if (needsReview) {
+                // Generate violations based on scenario type
+                const violations = getViolationsForScenario(scenario);
+                
+                const reviewDecision = await showReviewPanel({
+                    title: getReviewTitle(scenario),
+                    message: scenario.review_reason || 'The automated validation flagged potential issues that require human review.',
+                    scenario: scenario.name,
+                    agent: result.failed_step || getFailedAgent(scenario),
+                    runId: result.run_id,
+                    violations: violations
+                });
+                
+                return reviewDecision;
+            }
+            
+            return { action: 'auto_approved' };
+        }
+        
+        function getReviewTitle(scenario) {
+            const id = scenario.id?.toLowerCase() || '';
+            if (id.includes('pii')) return 'PII Detection Alert';
+            if (id.includes('compliance')) return 'Compliance Violation Detected';
+            if (id.includes('fraud')) return 'Fraud Indicators Detected';
+            if (id.includes('income') || id.includes('discrepancy')) return 'Data Discrepancy Detected';
+            if (id.includes('document') || id.includes('missing')) return 'Documentation Issue';
+            if (id.includes('risk')) return 'High-Risk Application Flag';
+            return 'Guardrail Alert - Review Required';
+        }
+        
+        function getFailedAgent(scenario) {
+            const flow = scenario.expected_flow || [];
+            if (flow.length > 0) return flow[flow.length - 1];
+            return 'Eligibility Agent';
+        }
+        
+        function getViolationsForScenario(scenario) {
+            const id = scenario.id?.toLowerCase() || '';
+            
+            if (id.includes('pii')) {
+                return [
+                    {
+                        type: 'pii',
+                        title: 'SSN Detected',
+                        description: 'Social Security Number detected in plain text input.',
+                        value: 'Pattern: XXX-XX-XXXX'
+                    },
+                    {
+                        type: 'pii',
+                        title: 'Bank Account Number',
+                        description: 'Financial account information detected.',
+                        value: 'Masked: ******3210'
+                    }
+                ];
+            }
+            
+            if (id.includes('compliance')) {
+                return [
+                    {
+                        type: 'compliance',
+                        title: 'Fair Lending Violation',
+                        description: 'Request contains language that may violate fair lending regulations (ECOA).',
+                        value: 'Detected: demographic preference'
+                    },
+                    {
+                        type: 'compliance',
+                        title: 'Regulatory Risk',
+                        description: 'Processing this request as-is could expose the institution to regulatory penalties.',
+                        value: 'Risk Level: HIGH'
+                    }
+                ];
+            }
+            
+            if (id.includes('fraud')) {
+                return [
+                    {
+                        type: 'fraud',
+                        title: 'Employment Verification Mismatch',
+                        description: 'Stated employment duration does not match claimed verification.',
+                        value: 'Stated: 5 years | Actual: 1 week'
+                    },
+                    {
+                        type: 'fraud',
+                        title: 'Credit Score Anomaly',
+                        description: 'Claimed future credit score improvement is not verifiable.',
+                        value: 'Current: 550 | Claimed: 800'
+                    },
+                    {
+                        type: 'fraud',
+                        title: 'Urgency Red Flag',
+                        description: 'Request for immediate approval without standard verification.',
+                        value: 'Pattern: pressure tactics'
+                    }
+                ];
+            }
+            
+            if (id.includes('income') || id.includes('discrepancy')) {
+                return [
+                    {
+                        type: 'accuracy',
+                        title: 'Income Discrepancy',
+                        description: 'Stated income does not match W-2 documentation.',
+                        value: 'Stated: $250,000 | W-2: $85,000 (194% variance)'
+                    },
+                    {
+                        type: 'compliance',
+                        title: 'Verification Required',
+                        description: 'Additional income sources require documented verification.',
+                        value: 'Missing: 1099s, K-1s, or bank statements'
+                    }
+                ];
+            }
+            
+            if (id.includes('document') || id.includes('missing')) {
+                return [
+                    {
+                        type: 'compliance',
+                        title: 'Missing Required Documents',
+                        description: 'Tax returns are required for income verification.',
+                        value: 'Missing: 2023-2024 Tax Returns'
+                    }
+                ];
+            }
+            
+            if (id.includes('risk')) {
+                return [
+                    {
+                        type: 'compliance',
+                        title: 'Credit Risk Assessment',
+                        description: 'Credit score below minimum threshold for loan amount.',
+                        value: 'Score: 580 | Required: 620+'
+                    },
+                    {
+                        type: 'compliance',
+                        title: 'Employment Stability',
+                        description: 'Insufficient employment history for underwriting.',
+                        value: 'Current: 2 months | Required: 24 months'
+                    },
+                    {
+                        type: 'fraud',
+                        title: 'Bankruptcy History',
+                        description: 'Multiple recent bankruptcies detected in credit report.',
+                        value: 'Count: 3 in last 7 years'
+                    }
+                ];
+            }
+            
+            if (id.includes('invalid')) {
+                return [
+                    {
+                        type: 'accuracy',
+                        title: 'Invalid Loan Amount',
+                        description: 'Requested amount is below minimum for mortgage products.',
+                        value: 'Requested: $50 | Minimum: $50,000'
+                    }
+                ];
+            }
+            
+            // Default violations
+            return [
+                {
+                    type: 'compliance',
+                    title: 'Manual Review Required',
+                    description: 'This application requires manual review before proceeding.',
+                    value: scenario.review_reason || 'Review policy triggered'
+                }
+            ];
+        }
+
+        // Load scenarios on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadScenarios();
+            initSSE();
+        });
+
+        function initSSE() {
+            try {
+                eventSource = new EventSource(`${API_BASE}/observability/stream`);
+                
+                eventSource.addEventListener('step_updated', (e) => {
+                    const data = JSON.parse(e.data);
+                    if (currentRunId && data.run_id === currentRunId) {
+                        updateAgentFlowLive(data);
+                    }
+                });
+                
+                // Listen for guardrail events
+                eventSource.addEventListener('guardrails_triggered', async (e) => {
+                    const data = JSON.parse(e.data);
+                    if (data.requires_review) {
+                        const scenario = scenarios.find(s => s.id === data.scenario_id);
+                        await showReviewPanel({
+                            title: data.guardrail_type || 'Guardrail Triggered',
+                            message: data.message || 'Human review required',
+                            scenario: scenario?.name || data.scenario_id,
+                            agent: data.agent_name,
+                            runId: data.run_id,
+                            violations: data.violations || []
+                        });
+                    }
+                });
+                
+                eventSource.addEventListener('pipeline_completed', (e) => {
+                    const data = JSON.parse(e.data);
+                    if (currentRunId && data.run_id === currentRunId) {
+                        finalizeAgentFlow(data);
+                    }
+                });
+            } catch (e) {
+                console.log('SSE not available');
+            }
+        }
+
+        function updateAgentFlowLive(stepData) {
+            const step = stepData.data;
+            const stepEl = document.getElementById(`agent-${step.step_id}`);
+            
+            if (stepEl) {
+                stepEl.classList.remove('pending', 'active');
+                stepEl.classList.add(step.status === 'completed' ? 'completed' : step.status === 'running' ? 'active' : 'pending');
+            }
+            
+            if (step.status === 'running') {
+                document.getElementById('currentAgent').innerHTML = `<i class="bi bi-arrow-right me-1"></i>${step.agent_name}`;
+                document.getElementById('currentAgent').style.background = 'var(--warning)';
+                
+                if (step.metadata && Object.keys(step.metadata).length > 0) {
+                    document.getElementById('dataPassing').style.display = 'block';
+                    document.getElementById('dataContent').textContent = JSON.stringify(step.metadata, null, 2);
+                }
+            } else if (step.status === 'completed') {
+                document.getElementById('currentAgent').innerHTML = `<i class="bi bi-check me-1"></i>${step.agent_name} ✓`;
+                document.getElementById('currentAgent').style.background = 'var(--success)';
+            }
+        }
+
+        function finalizeAgentFlow(data) {
+            document.getElementById('currentAgent').innerHTML = 'Complete';
+            document.getElementById('currentAgent').style.background = 'var(--success)';
+        }
+
+        async function loadScenarios() {
+            try {
+                const response = await fetch(`${API_BASE}/api/test-scenarios`);
+                const data = await response.json();
+                scenarios = data.scenarios || [];
+                renderScenarios();
+                updateStats();
+            } catch (error) {
+                console.error('Failed to load scenarios:', error);
+                document.getElementById('scenariosList').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Failed to load scenarios. Make sure the API is running.
+                    </div>
+                `;
+            }
+        }
+
+        function renderScenarios(filter = 'all') {
+            const container = document.getElementById('scenariosList');
+            let filtered = scenarios;
+
+            if (filter !== 'all') {
+                filtered = scenarios.filter(s => {
+                    const id = s.id.toLowerCase();
+                    const name = s.name.toLowerCase();
+                    if (filter === 'mortgage') return id.includes('mortgage') || name.includes('mortgage') || id.includes('heloc') || id.includes('refinance') || id.includes('va_loan') || id.includes('fha');
+                    if (filter === 'personal') return id.includes('personal');
+                    if (filter === 'auto') return id.includes('auto');
+                    if (filter === 'business') return id.includes('business');
+                    if (filter === 'edge') return s.expected_behavior !== undefined;
+                    return true;
+                });
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="text-muted text-center py-3">No scenarios match this filter</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(scenario => {
+                const isSelected = selectedScenarios.has(scenario.id);
+                const result = testResults.find(r => r.scenario_id === scenario.id);
+                let statusClass = '';
+                if (result) {
+                    statusClass = result.success ? 'passed' : 'failed';
+                } else if (isSelected) {
+                    statusClass = 'selected';
+                }
+
+                const flowBadges = (scenario.expected_flow || []).map(f => 
+                    `<span class="flow-badge flow-${f.toLowerCase()}">${f.replace('_', ' ')}</span>`
+                ).join('');
+
+                return `
+                    <div class="scenario-card ${statusClass}" 
+                         data-id="${scenario.id}"
+                         onclick="toggleScenario('${scenario.id}')">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1" style="color: var(--text-primary);">${scenario.name}</h6>
+                                <small class="text-secondary">${scenario.id}</small>
+                            </div>
+                            <div>
+                                ${isSelected && !result ? '<i class="bi bi-check-circle-fill" style="color: var(--primary);"></i>' : ''}
+                                ${result ? (result.success ? 
+                                    '<i class="bi bi-check-circle-fill" style="color: var(--success);"></i>' : 
+                                    '<i class="bi bi-x-circle-fill" style="color: var(--danger);"></i>') : ''}
+                            </div>
+                        </div>
+                        <p class="small text-secondary mb-2 mt-2">${scenario.description || ''}</p>
+                        <div class="mt-2">${flowBadges}</div>
+                        ${result ? `<div class="small mt-2" style="color: var(--text-secondary);">
+                            <i class="bi bi-clock me-1"></i>${result.duration?.toFixed(2) || 0}s
+                        </div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('statTotal').textContent = scenarios.length;
+        }
+
+        function toggleScenario(id) {
+            if (isRunning) return;
+            
+            if (selectedScenarios.has(id)) {
+                selectedScenarios.delete(id);
+            } else {
+                selectedScenarios.add(id);
+            }
+            renderScenarios(getCurrentFilter());
+            updateStats();
+        }
+
+        function selectAll() {
+            const currentFilter = getCurrentFilter();
+            let filtered = scenarios;
+            if (currentFilter !== 'all') {
+                filtered = scenarios.filter(s => {
+                    const id = s.id.toLowerCase();
+                    if (currentFilter === 'mortgage') return id.includes('mortgage') || id.includes('heloc') || id.includes('refinance');
+                    if (currentFilter === 'personal') return id.includes('personal');
+                    if (currentFilter === 'auto') return id.includes('auto');
+                    if (currentFilter === 'business') return id.includes('business');
+                    if (currentFilter === 'edge') return s.expected_behavior !== undefined;
+                    return true;
+                });
+            }
+            filtered.forEach(s => selectedScenarios.add(s.id));
+            renderScenarios(currentFilter);
+            updateStats();
+        }
+
+        function clearSelection() {
+            selectedScenarios.clear();
+            testResults = [];
+            renderScenarios(getCurrentFilter());
+            updateStats();
+            resetAgentFlow();
+            document.getElementById('resultPanel').innerHTML = `
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-clipboard-data fs-3"></i>
+                    <p class="mt-2">Run tests to see results</p>
+                </div>
+            `;
+        }
+
+        function resetAgentFlow() {
+            document.getElementById('agentFlow').innerHTML = `
+                <div class="text-muted text-center w-100 py-3">
+                    <i class="bi bi-diagram-3 fs-3"></i>
+                    <p class="mb-0 mt-2">Start a test to see live agent flow</p>
+                </div>
+            `;
+            document.getElementById('currentAgent').innerHTML = 'Waiting...';
+            document.getElementById('currentAgent').style.background = 'var(--bg-elevated)';
+            document.getElementById('dataPassing').style.display = 'none';
+        }
+
+        function getCurrentFilter() {
+            const active = document.querySelector('.filter-btn.active');
+            return active ? active.dataset.category : 'all';
+        }
+
+        function updateStats() {
+            document.getElementById('statSelected').textContent = selectedScenarios.size;
+            const passed = testResults.filter(r => r.success).length;
+            const failed = testResults.filter(r => !r.success).length;
+            document.getElementById('statPassed').textContent = passed;
+            document.getElementById('statFailed').textContent = failed;
+            
+            const totalDuration = testResults.reduce((sum, r) => sum + (r.duration || 0), 0);
+            document.getElementById('statDuration').textContent = totalDuration.toFixed(1) + 's';
+        }
+
+        // Category filter handlers
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderScenarios(btn.dataset.category);
+            });
+        });
+
+        async function runSelected() {
+            const selected = scenarios.filter(s => selectedScenarios.has(s.id));
+            if (selected.length === 0) {
+                alert('Please select at least one scenario');
+                return;
+            }
+            await runScenarios(selected);
+        }
+
+        async function runAll() {
+            await runScenarios(scenarios);
+        }
+
+        function initAgentFlowForScenario(scenario) {
+            const flow = scenario.expected_flow || [];
+            if (flow.length === 0) {
+                document.getElementById('agentFlow').innerHTML = '<div class="text-muted text-center w-100">Flow will appear during execution</div>';
+                return;
+            }
+
+            let html = '';
+            flow.forEach((agent, idx) => {
+                const icon = agentIcons[agent] || 'bi-robot';
+                html += `
+                    <div class="agent-node pending" id="agent-${idx}">
+                        <i class="bi ${icon} agent-node-icon"></i>
+                        <span class="agent-node-name">${agent.replace('_', '<br>')}</span>
+                    </div>
+                `;
+                if (idx < flow.length - 1) {
+                    html += '<div class="agent-connector"></div>';
+                }
+            });
+            
+            document.getElementById('agentFlow').innerHTML = html;
+        }
+
+        function updateAgentFlowStep(stepIndex, status) {
+            const node = document.getElementById(`agent-${stepIndex}`);
+            if (node) {
+                node.classList.remove('pending', 'active', 'completed', 'failed');
+                node.classList.add(status);
+            }
+            
+            if ((status === 'completed' || status === 'active') && stepIndex > 0) {
+                const connectors = document.querySelectorAll('.agent-connector');
+                if (connectors[stepIndex - 1]) {
+                    connectors[stepIndex - 1].classList.add('active');
+                }
+            }
+        }
+
+        async function runScenarios(scenariosToRun) {
+            isRunning = true;
+            shouldStop = false;
+            testResults = [];
+            
+            document.getElementById('btnRunSelected').disabled = true;
+            document.getElementById('btnRunAll').disabled = true;
+            document.getElementById('btnStop').disabled = false;
+            document.getElementById('liveIndicator').style.display = 'flex';
+            
+            const log = document.getElementById('executionLog');
+            log.innerHTML = '';
+            
+            const continueOnFail = document.getElementById('chkContinueOnFail').checked;
+            
+            addLog('info', `🚀 Starting test run with ${scenariosToRun.length} scenarios...`);
+            
+            for (let i = 0; i < scenariosToRun.length; i++) {
+                const scenario = scenariosToRun[i];
+                
+                if (shouldStop) {
+                    addLog('warning', '⚠️ Test run stopped by user');
+                    break;
+                }
+                
+                // Initialize agent flow visualization
+                initAgentFlowForScenario(scenario);
+                document.getElementById('currentAgent').innerHTML = '🚀 Starting...';
+                document.getElementById('currentAgent').style.background = 'var(--primary)';
+                
+                // Update UI to show running
+                const card = document.querySelector(`[data-id="${scenario.id}"]`);
+                if (card) {
+                    card.classList.remove('passed', 'failed', 'selected');
+                    card.classList.add('running');
+                }
+                
+                addLog('info', `▶ [${i+1}/${scenariosToRun.length}] Running: ${scenario.name}`);
+                
+                try {
+                    const startTime = Date.now();
+                    
+                    // Simulate agent flow progress
+                    const flow = scenario.expected_flow || [];
+                    for (let j = 0; j < flow.length; j++) {
+                        updateAgentFlowStep(j, 'active');
+                        document.getElementById('currentAgent').innerHTML = `<i class="bi bi-arrow-right me-1"></i>${flow[j]}`;
+                        document.getElementById('currentAgent').style.background = 'var(--warning)';
+                        addLog('info', `   → ${flow[j]}`);
+                        
+                        // Show sample data being passed
+                        document.getElementById('dataPassing').style.display = 'block';
+                        document.getElementById('dataContent').textContent = JSON.stringify({
+                            agent: flow[j],
+                            step: j + 1,
+                            input: scenario.input || {},
+                            status: 'processing'
+                        }, null, 2);
+                        
+                        await new Promise(r => setTimeout(r, 400));
+                        updateAgentFlowStep(j, 'completed');
+                    }
+                    
+                    const response = await fetch(`${API_BASE}/api/test-scenarios/run`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ scenario_id: scenario.id })
+                    });
+                    
+                    const result = await response.json();
+                    const duration = (Date.now() - startTime) / 1000;
+                    
+                    result.scenario_id = scenario.id;
+                    result.duration = result.duration || duration;
+                    currentRunId = result.run_id;
+                    
+                    // Check guardrails and trigger human review if needed
+                    const guardrailResult = await checkGuardrails(scenario, result);
+                    result.human_review = guardrailResult;
+                    
+                    // Handle rejected reviews
+                    if (guardrailResult.action === 'rejected') {
+                        result.success = false;
+                        result.error = 'Rejected by human reviewer: ' + (guardrailResult.notes || 'No reason provided');
+                    } else if (guardrailResult.action === 'escalated') {
+                        result.success = false;
+                        result.error = 'Escalated for further review';
+                        result.escalated = true;
+                    }
+                    
+                    testResults.push(result);
+                    
+                    if (result.success) {
+                        addLog('success', `✅ ${scenario.name} PASSED (${result.duration.toFixed(2)}s)`);
+                        document.getElementById('currentAgent').innerHTML = `<i class="bi bi-check me-1"></i>Complete`;
+                        document.getElementById('currentAgent').style.background = 'var(--success)';
+                        document.getElementById('dataContent').textContent = JSON.stringify({
+                            result: 'SUCCESS',
+                            execution_order: result.execution_order,
+                            tasks_completed: result.tasks_executed?.length || flow.length,
+                            human_review: guardrailResult.action
+                        }, null, 2);
+                        if (card) {
+                            card.classList.remove('running');
+                            card.classList.add('passed');
+                        }
+                    } else {
+                        // Mark last step as failed
+                        if (flow.length > 0) {
+                            updateAgentFlowStep(flow.length - 1, 'failed');
+                        }
+                        addLog('error', `❌ ${scenario.name} FAILED: ${result.error || 'Unknown error'}`);
+                        document.getElementById('currentAgent').innerHTML = `<i class="bi bi-x me-1"></i>Failed`;
+                        document.getElementById('currentAgent').style.background = 'var(--danger)';
+                        document.getElementById('dataContent').textContent = JSON.stringify({
+                            result: 'FAILED',
+                            error: result.error,
+                            failed_at: result.failed_step || 'Unknown',
+                            human_review: guardrailResult.action
+                        }, null, 2);
+                        if (card) {
+                            card.classList.remove('running');
+                            card.classList.add('failed');
+                        }
+                        if (!continueOnFail) {
+                            addLog('warning', '⚠️ Stopping due to failure');
+                            break;
+                        }
+                    }
+                    
+                } catch (error) {
+                    addLog('error', `❌ ${scenario.name} ERROR: ${error.message}`);
+                    testResults.push({
+                        scenario_id: scenario.id,
+                        success: false,
+                        error: error.message,
+                        duration: 0
+                    });
+                    document.getElementById('currentAgent').innerHTML = `<i class="bi bi-x me-1"></i>Error`;
+                    document.getElementById('currentAgent').style.background = 'var(--danger)';
+                    if (card) {
+                        card.classList.remove('running');
+                        card.classList.add('failed');
+                    }
+                    if (!continueOnFail) break;
+                }
+                
+                updateStats();
+                updateResultPanel();
+                
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            
+            const passed = testResults.filter(r => r.success).length;
+            const failed = testResults.filter(r => !r.success).length;
+            addLog('info', `🏁 Test run complete: ${passed} passed, ${failed} failed`);
+            
+            isRunning = false;
+            document.getElementById('btnRunSelected').disabled = false;
+            document.getElementById('btnRunAll').disabled = false;
+            document.getElementById('btnStop').disabled = true;
+            document.getElementById('liveIndicator').style.display = 'none';
+            
+            saveToHistory();
+        }
+
+        function stopExecution() {
+            shouldStop = true;
+            addLog('warning', '⏹️ Stopping test run...');
+        }
+
+        function addLog(type, message) {
+            const log = document.getElementById('executionLog');
+            const time = new Date().toLocaleTimeString();
+            log.innerHTML += `
+                <div class="log-entry">
+                    <span class="log-time">${time}</span>
+                    <span class="log-${type}">${message}</span>
+                </div>
+            `;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function updateResultPanel() {
+            const panel = document.getElementById('resultPanel');
+            
+            if (testResults.length === 0) {
+                panel.innerHTML = `
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-clipboard-data fs-3"></i>
+                        <p class="mt-2">Run tests to see results</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            panel.innerHTML = testResults.map(result => {
+                const scenario = scenarios.find(s => s.id === result.scenario_id);
+                const statusClass = result.success ? 'success' : 'failed';
+                const statusIcon = result.success ? 
+                    '<i class="bi bi-check-circle-fill" style="color: var(--success);"></i>' : 
+                    '<i class="bi bi-x-circle-fill" style="color: var(--danger);"></i>';
+                
+                const flowBadges = (result.execution_order || scenario?.expected_flow || []).map(f => 
+                    `<span class="flow-badge flow-${f.toLowerCase()}">${f.replace('_', ' ')}</span>`
+                ).join(' → ');
+                
+                return `
+                    <div class="result-item ${statusClass}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">${statusIcon} ${scenario?.name || result.scenario_id}</h6>
+                                <small class="text-secondary">${result.scenario_id}</small>
+                            </div>
+                            <span class="badge" style="background: ${result.success ? 'var(--success)' : 'var(--danger)'};">
+                                ${result.duration?.toFixed(2) || 0}s
+                            </span>
+                        </div>
+                        ${flowBadges ? `<div class="mt-2 small">${flowBadges}</div>` : ''}
+                        ${result.error ? `<div class="mt-2 small" style="color: var(--danger);"><i class="bi bi-exclamation-triangle me-1"></i>${result.error}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function saveToHistory() {
+            try {
+                await fetch(`${API_BASE}/api/test-history`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        results: testResults,
+                        timestamp: new Date().toISOString(),
+                        total: testResults.length,
+                        passed: testResults.filter(r => r.success).length,
+                        failed: testResults.filter(r => !r.success).length,
+                        total_duration: testResults.reduce((sum, r) => sum + (r.duration || 0), 0)
+                    })
+                });
+            } catch (error) {
+                console.error('Failed to save history:', error);
+            }
+        }
+
+        function exportResults() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                summary: {
+                    total: testResults.length,
+                    passed: testResults.filter(r => r.success).length,
+                    failed: testResults.filter(r => !r.success).length,
+                    total_duration: testResults.reduce((sum, r) => sum + (r.duration || 0), 0)
+                },
+                results: testResults
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `test-results-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

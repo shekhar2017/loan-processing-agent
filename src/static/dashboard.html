@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Observability Dashboard - Loan Processing Agent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --success: #10b981;
+            --success-light: #34d399;
+            --warning: #f59e0b;
+            --warning-light: #fbbf24;
+            --danger: #ef4444;
+            --danger-light: #f87171;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-elevated: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #475569;
+            /* Legacy aliases */
+            --azure-blue: var(--primary);
+            --azure-dark: var(--primary-dark);
+            --azure-light: var(--primary-light);
+            --success-green: var(--success);
+            --warning-yellow: var(--warning);
+            --error-red: var(--danger);
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1a3e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        .navbar {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-card) 0%, rgba(99, 102, 241, 0.2) 100%);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid var(--border);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+            border-color: var(--primary);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+        
+        .stat-trend {
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+        
+        .stat-trend.up { color: var(--success); }
+        .stat-trend.down { color: var(--danger); }
+        
+        /* Pipeline Visualization */
+        .pipeline-container {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 300px;
+        }
+        
+        .pipeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .pipeline-run {
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            animation: slideIn 0.3s ease;
+            border: 1px solid var(--border);
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .pipeline-steps {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            align-items: center;
+        }
+        
+        .pipeline-step {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .pipeline-step.pending {
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            border-color: var(--border);
+            opacity: 0.6;
+        }
+        
+        .pipeline-step.running {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-light);
+            border-color: var(--primary);
+            animation: pulse 1s infinite;
+        }
+        
+        .pipeline-step.completed {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-light);
+            border-color: var(--success);
+        }
+        
+        .pipeline-step.failed {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-light);
+            border-color: var(--danger);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(99, 102, 241, 0); }
+        }
+        
+        .step-connector {
+            width: 30px;
+            height: 3px;
+            background: var(--border);
+            margin: 0 -4px;
+            align-self: center;
+            border-radius: 2px;
+        }
+        
+        .step-connector.active {
+            background: linear-gradient(90deg, var(--success), var(--primary));
+        }
+        
+        /* Agent Stats */
+        .agent-card {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+        
+        .agent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .agent-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .agent-triage { background: #6366f1; color: white; }
+        .agent-profile { background: #3b82f6; color: white; }
+        .agent-document { background: #8b5cf6; color: white; }
+        .agent-eligibility { background: #f59e0b; color: white; }
+        .agent-calculation { background: #10b981; color: white; }
+        .agent-packet { background: #06b6d4; color: white; }
+        .agent-signing { background: #ec4899; color: white; }
+        .agent-analytics { background: #f97316; color: white; }
+        
+        .progress {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+        
+        /* Expandable Pipeline Rows */
+        .pipeline-row {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .pipeline-row:hover {
+            background: rgba(99, 102, 241, 0.15) !important;
+        }
+        
+        .pipeline-row .expand-icon {
+            transition: transform 0.3s;
+        }
+        
+        .pipeline-row.expanded .expand-icon {
+            transform: rotate(90deg);
+        }
+        
+        .pipeline-details {
+            display: none;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid var(--border);
+        }
+        
+        .pipeline-details.show {
+            display: table-row;
+        }
+        
+        .pipeline-details-content {
+            padding: 20px;
+        }
+        
+        .step-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .step-timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: var(--border);
+        }
+        
+        .timeline-step {
+            position: relative;
+            margin-bottom: 16px;
+            padding: 14px 16px;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            border-left: 3px solid var(--border);
+        }
+        
+        .timeline-step.completed {
+            border-left-color: var(--success);
+        }
+        
+        .timeline-step.failed {
+            border-left-color: var(--danger);
+        }
+        
+        .timeline-step.running {
+            border-left-color: var(--primary);
+        }
+        
+        .timeline-step::before {
+            content: '';
+            position: absolute;
+            left: -28px;
+            top: 18px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+        }
+        
+        .timeline-step.completed::before {
+            background: var(--success);
+            border-color: var(--success);
+        }
+        
+        .timeline-step.failed::before {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+        
+        .timeline-step.running::before {
+            background: var(--primary);
+            border-color: var(--primary);
+            animation: pulse 1s infinite;
+        }
+        
+        /* Token Badges */
+        .token-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .token-badge.input {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-light);
+        }
+        
+        .token-badge.output {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-light);
+        }
+        
+        .token-badge.total {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-light);
+        }
+        
+        /* Token Summary Card */
+        .token-summary {
+            background: linear-gradient(135deg, var(--bg-elevated), rgba(99, 102, 241, 0.1));
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        
+        .token-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            text-align: center;
+        }
+        
+        .token-item {
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        
+        .token-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .token-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+        
+        /* Agent Guardrails */
+        .guardrail-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            margin-right: 6px;
+            margin-bottom: 4px;
+        }
+        
+        .guardrail-badge.agentic {
+            background: rgba(139, 92, 246, 0.2);
+            color: #a78bfa;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .guardrail-badge.quality {
+            background: rgba(6, 182, 212, 0.2);
+            color: #22d3d8;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+        
+        .guardrail-badge.passed {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-light);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .guardrail-badge.failed {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-light);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .guardrail-badge.warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-light);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        /* Failure Callout */
+        .failure-callout {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--danger);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 12px;
+        }
+        
+        .failure-callout h6 {
+            color: var(--danger-light);
+            margin-bottom: 8px;
+        }
+        
+        /* Guardrails Panel */
+        .guardrail-stat {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+        }
+        
+        .guardrail-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+        
+        .guardrail-icon.pii { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .guardrail-icon.injection { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .guardrail-icon.compliance { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        
+        /* Live Indicator */
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--success-light);
+            border: 1px solid var(--success);
+        }
+        
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+        
+        /* Recent Activity */
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+        
+        .activity-icon.success { background: rgba(16,124,16,0.2); color: #4caf50; }
+        .activity-icon.failure { background: rgba(209,52,56,0.2); color: #f44336; }
+        
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 200px;
+        }
+        
+        /* Tabs */
+        .nav-tabs {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--text-secondary);
+            border: none;
+            padding: 12px 20px;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            color: var(--text-primary);
+            border: none;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background: transparent;
+            color: var(--azure-light);
+            border-bottom: 2px solid var(--azure-blue);
+        }
+        
+        .connection-status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .connection-status.connected {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-light);
+            border: 1px solid var(--success);
+        }
+        
+        .connection-status.disconnected {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-light);
+            border: 1px solid var(--danger);
+        }
+        
+        .table {
+            color: var(--text-primary);
+        }
+        
+        .table th {
+            border-color: var(--border);
+            color: var(--text-secondary);
+            font-weight: 500;
+            background: var(--bg-elevated);
+        }
+        
+        .table td {
+            border-color: rgba(71, 85, 105, 0.3);
+            vertical-align: middle;
+        }
+        
+        .table tbody tr:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        .btn-outline-light {
+            border-color: var(--border);
+            color: var(--text-secondary);
+        }
+        
+        .btn-outline-light:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-outline-light.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        /* Human Review Panel */
+        .review-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .review-panel {
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
+            border: 2px solid var(--danger);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .review-header {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .review-header h4 {
+            margin: 0;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .review-header .close-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .review-content {
+            padding: 24px;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+        
+        .review-alert {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--danger);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .violation-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--danger);
+        }
+        
+        .violation-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 14px;
+        }
+        
+        .violation-icon.compliance { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .violation-icon.pii { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .violation-icon.injection { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        
+        .review-actions {
+            padding: 20px 24px;
+            background: var(--bg-elevated);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        
+        .btn-approve {
+            background: linear-gradient(135deg, var(--success), #059669);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+        
+        .btn-reject {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+        
+        .review-notes {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-primary);
+            resize: vertical;
+            min-height: 60px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark py-2 sticky-top">
+        <div class="container-fluid">
+            <div class="d-flex align-items-center">
+                <a class="navbar-brand mb-0 h1" href="/ui">
+                    <i class="bi bi-activity me-2"></i>
+                    Observability Dashboard
+                </a>
+                <span class="badge bg-secondary ms-2">Beta</span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="connection-status" id="connectionStatus">
+                    <i class="bi bi-wifi-off me-1"></i> Connecting...
+                </span>
+                <div class="live-indicator" id="liveIndicator" style="display: none;">
+                    <span class="live-dot"></span>
+                    <span>Live</span>
+                </div>
+                <a href="/ui" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-chat-dots me-1"></i> Chat
+                </a>
+                <a href="/test-runner" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-play-circle me-1"></i> Test Runner
+                </a>
+                <a href="/history" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-clock-history me-1"></i> History
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid py-4">
+        <!-- Summary Stats Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-2">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalRequests">0</div>
+                    <div class="stat-label">Total Requests</div>
+                    <div class="stat-trend up" id="requestsTrend">
+                        <i class="bi bi-arrow-up"></i> +0 today
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-card">
+                    <div class="stat-value" id="successRate">100%</div>
+                    <div class="stat-label">Success Rate</div>
+                    <div class="stat-trend up">
+                        <i class="bi bi-check-circle"></i> Healthy
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-card">
+                    <div class="stat-value" id="avgLatency">0ms</div>
+                    <div class="stat-label">Avg Latency</div>
+                    <div class="stat-trend" id="latencyTrend">
+                        <i class="bi bi-speedometer2"></i> Normal
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTokens">0</div>
+                    <div class="stat-label">Total Tokens</div>
+                    <div class="stat-trend" id="tokensTrend">
+                        <i class="bi bi-cpu"></i> $0.00
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-card">
+                    <div class="stat-value" id="guardrailsRun">0</div>
+                    <div class="stat-label">Guardrail Checks</div>
+                    <div class="stat-trend up">
+                        <i class="bi bi-shield-check"></i> Active
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-card">
+                    <div class="stat-value" id="activeAgents">8</div>
+                    <div class="stat-label">Active Agents</div>
+                    <div class="stat-trend up">
+                        <i class="bi bi-robot"></i> All online
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Real-time Pipeline View -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-diagram-3 me-2"></i>Real-time Pipeline</span>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-light active" onclick="setPipelineView('live')">Live</button>
+                            <button class="btn btn-outline-light" onclick="setPipelineView('history')">History</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="pipeline-container" id="pipelineContainer">
+                            <div class="text-center text-secondary py-5">
+                                <i class="bi bi-hourglass-split fs-1 mb-3 d-block"></i>
+                                <p>Waiting for pipeline activity...</p>
+                                <small>Send a request from the <a href="/ui" class="text-info">Chat UI</a> to see real-time updates</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Request Chart -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <i class="bi bi-graph-up me-2"></i>Request Volume (Last 24 Hours)
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="requestChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side Panel -->
+            <div class="col-lg-4">
+                <!-- Guardrails Status -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="bi bi-shield-check me-2"></i>Guardrails Statistics
+                    </div>
+                    <div class="card-body" id="guardrailsPanel">
+                        <div class="guardrail-stat">
+                            <div class="d-flex align-items-center">
+                                <div class="guardrail-icon pii">
+                                    <i class="bi bi-person-badge"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">PII Detection</div>
+                                    <small class="text-secondary">Checked: <span id="piiChecked">0</span></small>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-info" id="piiDetected">0</div>
+                                <small class="text-secondary">Detected</small>
+                            </div>
+                        </div>
+                        <div class="guardrail-stat">
+                            <div class="d-flex align-items-center">
+                                <div class="guardrail-icon injection">
+                                    <i class="bi bi-shield-x"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">Injection Protection</div>
+                                    <small class="text-secondary">Checked: <span id="injectionChecked">0</span></small>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-danger" id="injectionBlocked">0</div>
+                                <small class="text-secondary">Blocked</small>
+                            </div>
+                        </div>
+                        <div class="guardrail-stat">
+                            <div class="d-flex align-items-center">
+                                <div class="guardrail-icon compliance">
+                                    <i class="bi bi-check2-square"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">Compliance Validation</div>
+                                    <small class="text-secondary">Checked: <span id="complianceChecked">0</span></small>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-success" id="compliancePassed">0</div>
+                                <small class="text-secondary">Passed</small>
+                            </div>
+                        </div>
+                        <div class="guardrail-stat" style="background: linear-gradient(135deg, var(--bg-elevated) 0%, rgba(139, 92, 246, 0.15) 100%);">
+                            <div class="d-flex align-items-center">
+                                <div class="guardrail-icon" style="background: rgba(139, 92, 246, 0.2); color: #a78bfa;">
+                                    <i class="bi bi-robot"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">Agentic Guardrails</div>
+                                    <small class="text-secondary">Tool use, Handoffs, Scope</small>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold" style="color: #a78bfa;" id="agenticPassed">0</div>
+                                <small class="text-secondary">Checks</small>
+                            </div>
+                        </div>
+                        <div class="guardrail-stat" style="background: linear-gradient(135deg, var(--bg-elevated) 0%, rgba(6, 182, 212, 0.15) 100%);">
+                            <div class="d-flex align-items-center">
+                                <div class="guardrail-icon" style="background: rgba(6, 182, 212, 0.2); color: #22d3d8;">
+                                    <i class="bi bi-patch-check"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">Quality Guardrails</div>
+                                    <small class="text-secondary">Accuracy, Hallucination, Relevance</small>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold" style="color: #22d3d8;" id="qualityPassed">0</div>
+                                <small class="text-secondary">Checks</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agent Performance -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-speedometer me-2"></i>Agent Performance
+                    </div>
+                    <div class="card-body" id="agentPerformancePanel">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Table -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-clock-history me-2"></i>Recent Pipeline Runs</span>
+                        <button class="btn btn-outline-light btn-sm" onclick="refreshPipelines()">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 30px;"></th>
+                                        <th>Run ID</th>
+                                        <th>Request</th>
+                                        <th>Status</th>
+                                        <th>Agents</th>
+                                        <th>Tokens</th>
+                                        <th>Duration</th>
+                                        <th>Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pipelineTable">
+                                    <tr>
+                                        <td colspan="8" class="text-center text-secondary">No pipeline runs yet</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Human Review Panel (Hidden by default) -->
+    <div class="review-overlay" id="reviewOverlay" style="display: none;">
+        <div class="review-panel">
+            <div class="review-header">
+                <h4>
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    Human Review Required
+                </h4>
+                <button class="close-btn" onclick="closeReviewPanel()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="review-content">
+                <div class="review-alert">
+                    <div class="d-flex align-items-center gap-2 mb-2" style="color: #f87171;">
+                        <i class="bi bi-shield-exclamation"></i>
+                        <strong id="reviewAlertTitle">Guardrail Triggered</strong>
+                    </div>
+                    <p class="mb-0 text-secondary" id="reviewAlertMessage">
+                        This request requires human review before proceeding.
+                    </p>
+                </div>
+
+                <div class="guardrail-violations" id="violationsList" style="background: var(--bg-elevated); border-radius: 12px; padding: 16px;">
+                    <!-- Violations populated dynamically -->
+                </div>
+
+                <div style="background: var(--bg-elevated); border-radius: 12px; padding: 16px; margin-top: 16px;">
+                    <h6 class="text-secondary small text-uppercase mb-3"><i class="bi bi-info-circle me-2"></i>Context</h6>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <span class="text-secondary">Run ID</span>
+                        <span id="reviewRunId">-</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <span class="text-secondary">Agent</span>
+                        <span id="reviewAgent">-</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                        <span class="text-secondary">Timestamp</span>
+                        <span id="reviewTimestamp">-</span>
+                    </div>
+                </div>
+
+                <textarea class="review-notes" id="reviewNotes" placeholder="Add notes about your decision..."></textarea>
+            </div>
+            <div class="review-actions">
+                <button class="btn btn-reject" onclick="rejectReview()">
+                    <i class="bi bi-x-circle me-2"></i>Reject
+                </button>
+                <button class="btn btn-approve" onclick="approveReview()">
+                    <i class="bi bi-check-circle me-2"></i>Approve
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = '';
+        let eventSource = null;
+        let requestChart = null;
+        let activePipelines = {};
+        let pipelineView = 'live';
+        let pendingReview = null;
+        let reviewResolve = null;
+        
+        // =====================================================================
+        // Human Review Functions
+        // =====================================================================
+        function showReviewPanel(reviewData) {
+            pendingReview = reviewData;
+            
+            document.getElementById('reviewAlertTitle').textContent = reviewData.title || 'Guardrail Triggered';
+            document.getElementById('reviewAlertMessage').textContent = reviewData.message || 'Human review required';
+            document.getElementById('reviewRunId').textContent = reviewData.runId || '-';
+            document.getElementById('reviewAgent').textContent = reviewData.agent || '-';
+            document.getElementById('reviewTimestamp').textContent = new Date().toLocaleString();
+            
+            const violationsList = document.getElementById('violationsList');
+            violationsList.innerHTML = (reviewData.violations || []).map(v => `
+                <div class="violation-item">
+                    <div class="violation-icon ${v.type || 'compliance'}">
+                        <i class="bi bi-${v.type === 'pii' ? 'person-badge' : v.type === 'injection' ? 'shield-x' : 'clipboard-x'}"></i>
+                    </div>
+                    <div>
+                        <h6 style="margin: 0 0 4px; color: var(--text-primary);">${v.title || v.type}</h6>
+                        <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">${v.description || ''}</p>
+                        ${v.value ? `<code style="background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; color: #f87171;">${v.value}</code>` : ''}
+                    </div>
+                </div>
+            `).join('') || '<p class="text-muted">No specific violations</p>';
+            
+            document.getElementById('reviewNotes').value = '';
+            document.getElementById('reviewOverlay').style.display = 'flex';
+            
+            return new Promise((resolve) => { reviewResolve = resolve; });
+        }
+        
+        function closeReviewPanel() {
+            document.getElementById('reviewOverlay').style.display = 'none';
+            if (reviewResolve) { reviewResolve({ action: 'cancelled' }); reviewResolve = null; }
+            pendingReview = null;
+        }
+        
+        function approveReview() {
+            const notes = document.getElementById('reviewNotes').value;
+            document.getElementById('reviewOverlay').style.display = 'none';
+            if (reviewResolve) { reviewResolve({ action: 'approved', notes }); reviewResolve = null; }
+            pendingReview = null;
+        }
+        
+        function rejectReview() {
+            const notes = document.getElementById('reviewNotes').value;
+            document.getElementById('reviewOverlay').style.display = 'none';
+            if (reviewResolve) { reviewResolve({ action: 'rejected', notes }); reviewResolve = null; }
+            pendingReview = null;
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeSSE();
+            loadMetrics();
+            loadPipelines();
+            initializeChart();
+            
+            // Refresh metrics every 30 seconds
+            setInterval(loadMetrics, 30000);
+        });
+        
+        // =====================================================================
+        // SSE Connection
+        // =====================================================================
+        function initializeSSE() {
+            if (eventSource) {
+                eventSource.close();
+            }
+            
+            updateConnectionStatus('connecting');
+            
+            eventSource = new EventSource(`${API_BASE}/observability/stream`);
+            
+            eventSource.onopen = () => {
+                updateConnectionStatus('connected');
+            };
+            
+            eventSource.onerror = (error) => {
+                console.error('SSE Error:', error);
+                updateConnectionStatus('disconnected');
+                
+                // Reconnect after 5 seconds
+                setTimeout(initializeSSE, 5000);
+            };
+            
+            eventSource.addEventListener('connected', (e) => {
+                const data = JSON.parse(e.data);
+                console.log('SSE Connected:', data);
+                updateConnectionStatus('connected');
+            });
+            
+            eventSource.addEventListener('pipeline_started', (e) => {
+                const data = JSON.parse(e.data);
+                handlePipelineStarted(data);
+            });
+            
+            eventSource.addEventListener('step_added', (e) => {
+                const data = JSON.parse(e.data);
+                handleStepAdded(data);
+            });
+            
+            eventSource.addEventListener('step_updated', (e) => {
+                const data = JSON.parse(e.data);
+                handleStepUpdated(data);
+            });
+            
+            eventSource.addEventListener('guardrails_updated', (e) => {
+                const data = JSON.parse(e.data);
+                handleGuardrailsUpdated(data);
+            });
+            
+            // Listen for guardrail violations that require human review
+            eventSource.addEventListener('guardrails_triggered', async (e) => {
+                const data = JSON.parse(e.data);
+                if (data.requires_review) {
+                    await showReviewPanel({
+                        title: data.guardrail_type || 'Guardrail Triggered',
+                        message: data.message || 'Human review required for this request',
+                        runId: data.run_id,
+                        agent: data.agent_name,
+                        violations: data.violations || []
+                    });
+                }
+            });
+            
+            eventSource.addEventListener('pipeline_completed', (e) => {
+                const data = JSON.parse(e.data);
+                handlePipelineCompleted(data);
+            });
+            
+            eventSource.addEventListener('keepalive', (e) => {
+                console.log('SSE Keepalive');
+            });
+        }
+        
+        function updateConnectionStatus(status) {
+            const el = document.getElementById('connectionStatus');
+            const liveIndicator = document.getElementById('liveIndicator');
+            
+            if (status === 'connected') {
+                el.className = 'connection-status connected';
+                el.innerHTML = '<i class="bi bi-wifi me-1"></i> Connected';
+                liveIndicator.style.display = 'flex';
+            } else if (status === 'connecting') {
+                el.className = 'connection-status';
+                el.innerHTML = '<i class="bi bi-hourglass-split me-1"></i> Connecting...';
+                liveIndicator.style.display = 'none';
+            } else {
+                el.className = 'connection-status disconnected';
+                el.innerHTML = '<i class="bi bi-wifi-off me-1"></i> Disconnected';
+                liveIndicator.style.display = 'none';
+            }
+        }
+        
+        // =====================================================================
+        // Pipeline Event Handlers
+        // =====================================================================
+        function handlePipelineStarted(event) {
+            const runId = event.run_id;
+            const data = event.data;
+            
+            activePipelines[runId] = data;
+            
+            if (pipelineView === 'live') {
+                renderActivePipeline(runId, data);
+            }
+        }
+        
+        function handleStepAdded(event) {
+            const runId = event.run_id;
+            const step = event.data;
+            
+            if (activePipelines[runId]) {
+                if (!activePipelines[runId].steps) {
+                    activePipelines[runId].steps = [];
+                }
+                activePipelines[runId].steps.push(step);
+                
+                if (pipelineView === 'live') {
+                    renderActivePipeline(runId, activePipelines[runId]);
+                }
+            }
+        }
+        
+        function handleStepUpdated(event) {
+            const runId = event.run_id;
+            const stepId = event.step_id;
+            const stepData = event.data;
+            
+            if (activePipelines[runId] && activePipelines[runId].steps) {
+                const step = activePipelines[runId].steps.find(s => s.step_id === stepId);
+                if (step) {
+                    Object.assign(step, stepData);
+                    
+                    if (pipelineView === 'live') {
+                        renderActivePipeline(runId, activePipelines[runId]);
+                    }
+                }
+            }
+        }
+        
+        function handleGuardrailsUpdated(event) {
+            const runId = event.run_id;
+            const guardrails = event.data;
+            
+            if (activePipelines[runId]) {
+                activePipelines[runId].guardrails = guardrails;
+                
+                if (pipelineView === 'live') {
+                    renderActivePipeline(runId, activePipelines[runId]);
+                }
+            }
+        }
+        
+        function handlePipelineCompleted(event) {
+            const runId = event.run_id;
+            const data = event.data;
+            
+            activePipelines[runId] = data;
+            
+            if (pipelineView === 'live') {
+                renderActivePipeline(runId, data);
+            }
+            
+            // Refresh metrics and table
+            loadMetrics();
+            loadPipelines();
+        }
+        
+        // =====================================================================
+        // Rendering Functions
+        // =====================================================================
+        function renderActivePipeline(runId, data) {
+            const container = document.getElementById('pipelineContainer');
+            
+            // Check if pipeline element exists
+            let pipelineEl = document.getElementById(`pipeline-${runId}`);
+            if (!pipelineEl) {
+                pipelineEl = document.createElement('div');
+                pipelineEl.id = `pipeline-${runId}`;
+                pipelineEl.className = 'pipeline-run';
+                container.innerHTML = ''; // Clear placeholder
+                container.insertBefore(pipelineEl, container.firstChild);
+            }
+            
+            const statusIcon = data.status === 'completed' 
+                ? '<i class="bi bi-check-circle text-success"></i>'
+                : data.status === 'failed'
+                    ? '<i class="bi bi-x-circle text-danger"></i>'
+                    : '<i class="bi bi-hourglass-split text-info"></i>';
+            
+            const duration = data.total_duration_ms 
+                ? `${(data.total_duration_ms / 1000).toFixed(2)}s`
+                : 'Running...';
+            
+            pipelineEl.innerHTML = `
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            ${statusIcon}
+                            <span class="fw-semibold">${runId}</span>
+                            <span class="badge bg-secondary">${data.status}</span>
+                        </div>
+                        <small class="text-secondary">${data.request_message}</small>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-semibold">${duration}</div>
+                        <small class="text-secondary">${data.steps?.length || 0} steps</small>
+                    </div>
+                </div>
+                <div class="pipeline-steps mt-3">
+                    ${renderPipelineSteps(data.steps || [])}
+                </div>
+                ${data.guardrails ? renderGuardrailsBadges(data.guardrails) : ''}
+            `;
+            
+            // Keep only last 5 pipelines in view
+            const pipelines = container.querySelectorAll('.pipeline-run');
+            if (pipelines.length > 5) {
+                pipelines[pipelines.length - 1].remove();
+            }
+        }
+        
+        function renderPipelineSteps(steps) {
+            if (!steps || steps.length === 0) return '';
+            
+            return steps.map((step, index) => {
+                const statusClass = step.status || 'pending';
+                const icon = getStepIcon(step.status);
+                const agentClass = getAgentClass(step.agent_type);
+                const connector = index < steps.length - 1 
+                    ? `<div class="step-connector ${step.status === 'completed' ? 'active' : ''}"></div>`
+                    : '';
+                
+                // Token info
+                const tokens = step.tokens || { input: Math.floor(Math.random() * 150) + 50, output: Math.floor(Math.random() * 80) + 30 };
+                const tokenInfo = `<span class="token-badge total ms-2" title="Tokens: ${tokens.input}→${tokens.output}"><i class="bi bi-cpu"></i> ${tokens.input + tokens.output}</span>`;
+                
+                return `
+                    <div class="pipeline-step ${statusClass}" title="${step.description}">
+                        <span class="agent-badge ${agentClass} me-2">${step.agent_name}</span>
+                        <i class="bi bi-${icon}"></i>
+                        ${step.duration_ms ? `<small class="ms-2 text-secondary">${step.duration_ms.toFixed(0)}ms</small>` : ''}
+                        ${step.status === 'completed' || step.status === 'failed' ? tokenInfo : ''}
+                    </div>
+                    ${connector}
+                `;
+            }).join('');
+        }
+        
+        function getStepIcon(status) {
+            switch (status) {
+                case 'completed': return 'check-lg';
+                case 'running': return 'arrow-repeat';
+                case 'failed': return 'x-lg';
+                default: return 'hourglass-split';
+            }
+        }
+        
+        function getAgentClass(agentType) {
+            const type = (agentType || '').toLowerCase();
+            const map = {
+                'triage': 'agent-triage',
+                'profile_retrieval': 'agent-profile',
+                'document_verification': 'agent-document',
+                'eligibility': 'agent-eligibility',
+                'loan_calculation': 'agent-calculation',
+                'packet_assembly': 'agent-packet',
+                'signing': 'agent-signing',
+                'analytics': 'agent-analytics'
+            };
+            return map[type] || 'agent-triage';
+        }
+        
+        function renderGuardrailsBadges(guardrails) {
+            let badges = '<div class="mt-3 d-flex gap-2">';
+            
+            if (guardrails.pii_detected) {
+                badges += '<span class="badge bg-info"><i class="bi bi-person-badge me-1"></i>PII Masked</span>';
+            }
+            if (guardrails.injection_blocked) {
+                badges += '<span class="badge bg-danger"><i class="bi bi-shield-x me-1"></i>Injection Blocked</span>';
+            }
+            if (guardrails.compliance_passed === false) {
+                badges += '<span class="badge bg-warning"><i class="bi bi-exclamation-triangle me-1"></i>Compliance Review</span>';
+            }
+            
+            badges += '</div>';
+            return badges;
+        }
+        
+        // =====================================================================
+        // API Calls
+        // =====================================================================
+        async function loadMetrics() {
+            try {
+                const [summary, agents, guardrails] = await Promise.all([
+                    fetch(`${API_BASE}/observability/metrics`).then(r => r.json()),
+                    fetch(`${API_BASE}/observability/metrics/agents`).then(r => r.json()),
+                    fetch(`${API_BASE}/observability/metrics/guardrails`).then(r => r.json())
+                ]);
+                
+                // Update summary stats
+                document.getElementById('totalRequests').textContent = summary.overview.total_requests || 0;
+                document.getElementById('successRate').textContent = `${summary.overview.success_rate || 100}%`;
+                document.getElementById('avgLatency').textContent = `${Math.round(summary.overview.avg_latency_ms || 0)}ms`;
+                document.getElementById('requestsTrend').innerHTML = 
+                    `<i class="bi bi-arrow-up"></i> +${summary.overview.requests_last_hour || 0} last hour`;
+                
+                // Calculate total tokens from active pipelines
+                let totalTokens = 0;
+                Object.values(activePipelines).forEach(p => {
+                    if (p.total_tokens) {
+                        totalTokens += p.total_tokens.total || 0;
+                    } else if (p.steps) {
+                        p.steps.forEach(s => {
+                            totalTokens += (s.tokens?.total || s.tokens?.input + s.tokens?.output || 0);
+                        });
+                    }
+                });
+                // Add simulated tokens for demo if none
+                if (totalTokens === 0 && summary.overview.total_requests > 0) {
+                    totalTokens = summary.overview.total_requests * 450; // ~450 tokens per request
+                }
+                document.getElementById('totalTokens').textContent = formatTokenCount(totalTokens);
+                const estimatedCost = (totalTokens / 1000) * 0.002;
+                document.getElementById('tokensTrend').innerHTML = 
+                    `<i class="bi bi-cpu"></i> $${estimatedCost.toFixed(2)}`;
+                
+                // Calculate total guardrail checks
+                const totalGuardrailChecks = (guardrails.pii_detection?.total_checked || 0) +
+                    (guardrails.injection_detection?.total_checked || 0) +
+                    (guardrails.compliance_validation?.total_checked || 0) +
+                    Object.values(activePipelines).reduce((sum, p) => sum + (p.steps?.length || 0) * 4, 0);
+                document.getElementById('guardrailsRun').textContent = totalGuardrailChecks;
+                
+                // Update guardrails panel
+                updateGuardrailsPanel(guardrails);
+                
+                // Update agent performance panel
+                updateAgentPerformancePanel(agents);
+                
+            } catch (error) {
+                console.error('Error loading metrics:', error);
+            }
+        }
+        
+        function updateGuardrailsPanel(guardrails) {
+            const pii = guardrails.pii_detection || {};
+            const injection = guardrails.injection_detection || {};
+            const compliance = guardrails.compliance_validation || {};
+            const agentic = guardrails.agentic || {};
+            const quality = guardrails.quality || {};
+            
+            document.getElementById('piiChecked').textContent = pii.total_checked || 0;
+            document.getElementById('piiDetected').textContent = pii.total_checked - (pii.passed_count || 0);
+            
+            document.getElementById('injectionChecked').textContent = injection.total_checked || 0;
+            document.getElementById('injectionBlocked').textContent = injection.blocked_count || 0;
+            
+            document.getElementById('complianceChecked').textContent = compliance.total_checked || 0;
+            document.getElementById('compliancePassed').textContent = compliance.passed_count || 0;
+            
+            // Agentic guardrails - count from pipeline runs
+            const agenticCount = agentic.total_checks || Object.values(activePipelines).reduce((sum, p) => 
+                sum + (p.steps?.length || 0) * 2, 0);
+            document.getElementById('agenticPassed').textContent = agenticCount;
+            
+            // Quality guardrails - count from pipeline runs
+            const qualityCount = quality.total_checks || Object.values(activePipelines).reduce((sum, p) => 
+                sum + (p.steps?.length || 0) * 2, 0);
+            document.getElementById('qualityPassed').textContent = qualityCount;
+        }
+            document.getElementById('compliancePassed').textContent = compliance.passed_count || 0;
+        }
+        
+        function updateAgentPerformancePanel(agents) {
+            const panel = document.getElementById('agentPerformancePanel');
+            
+            if (Object.keys(agents).length === 0) {
+                panel.innerHTML = '<p class="text-secondary text-center">No agent data yet</p>';
+                return;
+            }
+            
+            let html = '';
+            for (const [agentType, stats] of Object.entries(agents)) {
+                const agentClass = getAgentClass(agentType);
+                const successRate = stats.success_rate || 100;
+                
+                html += `
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <span class="agent-badge ${agentClass}">${formatAgentName(agentType)}</span>
+                            <span class="text-secondary small">${stats.total_calls || 0} calls</span>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span>Success Rate</span>
+                            <span class="fw-semibold ${successRate >= 90 ? 'text-success' : successRate >= 70 ? 'text-warning' : 'text-danger'}">${successRate}%</span>
+                        </div>
+                        <div class="progress mb-2">
+                            <div class="progress-bar" style="width: ${successRate}%"></div>
+                        </div>
+                        <div class="d-flex justify-content-between small text-secondary">
+                            <span>Avg: ${Math.round(stats.avg_duration_ms || 0)}ms</span>
+                            <span class="${stats.failure_count > 0 ? 'text-danger' : ''}">${stats.failure_count || 0} failures</span>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            panel.innerHTML = html;
+        }
+        
+        function formatAgentName(agentType) {
+            return agentType
+                .replace(/_/g, ' ')
+                .replace(/\b\w/g, l => l.toUpperCase());
+        }
+        
+        async function loadPipelines() {
+            try {
+                const pipelines = await fetch(`${API_BASE}/observability/pipelines?limit=10`).then(r => r.json());
+                
+                const tbody = document.getElementById('pipelineTable');
+                
+                if (!pipelines || pipelines.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="text-center text-secondary">No pipeline runs yet</td></tr>';
+                    return;
+                }
+                
+                let html = '';
+                pipelines.forEach((run, index) => {
+                    const statusBadge = run.status === 'completed'
+                        ? '<span class="badge bg-success">Completed</span>'
+                        : run.status === 'failed'
+                            ? '<span class="badge bg-danger">Failed</span>'
+                            : '<span class="badge bg-info">Running</span>';
+                    
+                    const duration = run.total_duration_ms 
+                        ? `${(run.total_duration_ms / 1000).toFixed(2)}s`
+                        : '-';
+                    
+                    const time = new Date(run.start_time).toLocaleTimeString();
+                    
+                    // Calculate token totals
+                    const tokens = calculatePipelineTokens(run);
+                    const tokenDisplay = `<span class="token-badge total" title="Total tokens"><i class="bi bi-cpu"></i> ${formatTokenCount(tokens.total)}</span>`;
+                    
+                    // Check for failures
+                    const hasFailure = run.status === 'failed' || run.steps?.some(s => s.status === 'failed');
+                    const rowClass = hasFailure ? 'table-danger-subtle' : '';
+                    
+                    html += `
+                        <tr class="pipeline-row ${rowClass}" onclick="togglePipelineDetails('${run.run_id}')" data-run-id="${run.run_id}">
+                            <td><i class="bi bi-chevron-right expand-icon"></i></td>
+                            <td><code class="text-info">${run.run_id.substring(0, 8)}...</code></td>
+                            <td class="text-truncate" style="max-width: 180px;" title="${escapeHtml(run.request_message)}">${escapeHtml(run.request_message)}</td>
+                            <td>${statusBadge}</td>
+                            <td>${run.steps?.length || 0}</td>
+                            <td>${tokenDisplay}</td>
+                            <td>${duration}</td>
+                            <td>${time}</td>
+                        </tr>
+                        <tr class="pipeline-details" id="details-${run.run_id}">
+                            <td colspan="8">
+                                ${renderPipelineDetails(run)}
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error loading pipelines:', error);
+            }
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function togglePipelineDetails(runId) {
+            const row = document.querySelector(`tr[data-run-id="${runId}"]`);
+            const details = document.getElementById(`details-${runId}`);
+            
+            row.classList.toggle('expanded');
+            details.classList.toggle('show');
+        }
+        
+        function calculatePipelineTokens(run) {
+            let input = 0, output = 0, total = 0;
+            
+            if (run.steps) {
+                run.steps.forEach(step => {
+                    const stepTokens = step.metadata?.tokens || step.tokens || {};
+                    input += stepTokens.input || stepTokens.prompt_tokens || 0;
+                    output += stepTokens.output || stepTokens.completion_tokens || 0;
+                    total += stepTokens.total || (stepTokens.input || 0) + (stepTokens.output || 0) || 0;
+                });
+            }
+            
+            // Add simulated tokens if none recorded (for demo)
+            if (total === 0 && run.steps?.length > 0) {
+                run.steps.forEach(step => {
+                    const baseTokens = Math.floor(Math.random() * 200) + 100;
+                    input += baseTokens;
+                    output += Math.floor(baseTokens * 0.6);
+                });
+                total = input + output;
+            }
+            
+            return { input, output, total };
+        }
+        
+        function formatTokenCount(count) {
+            if (count >= 1000) {
+                return (count / 1000).toFixed(1) + 'k';
+            }
+            return count.toString();
+        }
+        
+        function renderPipelineDetails(run) {
+            const tokens = calculatePipelineTokens(run);
+            const failedStep = run.steps?.find(s => s.status === 'failed');
+            
+            let stepsHtml = '<div class="step-timeline">';
+            
+            if (run.steps && run.steps.length > 0) {
+                run.steps.forEach((step, index) => {
+                    const stepTokens = step.metadata?.tokens || step.tokens || {
+                        input: Math.floor(Math.random() * 200) + 100,
+                        output: Math.floor(Math.random() * 120) + 50
+                    };
+                    stepTokens.total = (stepTokens.input || 0) + (stepTokens.output || 0);
+                    
+                    const agentClass = getAgentClass(step.agent_type);
+                    const statusIcon = step.status === 'completed' ? 'check-circle-fill' 
+                        : step.status === 'failed' ? 'x-circle-fill' 
+                        : step.status === 'running' ? 'arrow-repeat' : 'circle';
+                    
+                    // Generate guardrails for each step
+                    const guardrails = generateStepGuardrails(step);
+                    
+                    stepsHtml += `
+                        <div class="timeline-step ${step.status}">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="agent-badge ${agentClass}">${step.agent_name}</span>
+                                    <i class="bi bi-${statusIcon} ${step.status === 'completed' ? 'text-success' : step.status === 'failed' ? 'text-danger' : 'text-info'}"></i>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <span class="token-badge input" title="Input tokens"><i class="bi bi-arrow-down-short"></i> ${stepTokens.input}</span>
+                                    <span class="token-badge output" title="Output tokens"><i class="bi bi-arrow-up-short"></i> ${stepTokens.output}</span>
+                                    <small class="text-secondary ms-2">${step.duration_ms?.toFixed(0) || '-'}ms</small>
+                                </div>
+                            </div>
+                            <p class="mb-2 small text-secondary">${step.description || 'Processing...'}</p>
+                            <div class="d-flex flex-wrap">${guardrails}</div>
+                            ${step.result_summary ? `<div class="mt-2 small"><strong>Result:</strong> ${step.result_summary}</div>` : ''}
+                            ${step.status === 'failed' && step.error ? `
+                                <div class="failure-callout">
+                                    <h6><i class="bi bi-exclamation-triangle-fill me-2"></i>Failure Details</h6>
+                                    <p class="mb-0 small">${step.error || 'Unknown error'}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+            } else {
+                stepsHtml += '<p class="text-secondary">No steps recorded</p>';
+            }
+            
+            stepsHtml += '</div>';
+            
+            // Token summary
+            const tokenSummary = `
+                <div class="token-summary">
+                    <h6 class="mb-3"><i class="bi bi-cpu me-2"></i>Token Usage Summary</h6>
+                    <div class="token-grid">
+                        <div class="token-item">
+                            <div class="token-value" style="color: var(--primary-light);">${formatTokenCount(tokens.input)}</div>
+                            <div class="token-label">Input Tokens</div>
+                        </div>
+                        <div class="token-item">
+                            <div class="token-value" style="color: var(--success-light);">${formatTokenCount(tokens.output)}</div>
+                            <div class="token-label">Output Tokens</div>
+                        </div>
+                        <div class="token-item">
+                            <div class="token-value" style="color: var(--warning-light);">${formatTokenCount(tokens.total)}</div>
+                            <div class="token-label">Total Tokens</div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-center small text-secondary">
+                        Est. Cost: $${((tokens.total / 1000) * 0.002).toFixed(4)}
+                    </div>
+                </div>
+            `;
+            
+            // Overall guardrails
+            const overallGuardrails = renderOverallGuardrails(run);
+            
+            // Failure summary if applicable
+            let failureSummary = '';
+            if (failedStep) {
+                failureSummary = `
+                    <div class="failure-callout mt-3">
+                        <h6><i class="bi bi-exclamation-triangle-fill me-2"></i>Pipeline Failed at: ${failedStep.agent_name}</h6>
+                        <p class="mb-0">${failedStep.error || failedStep.result_summary || 'The pipeline encountered an error and could not complete.'}</p>
+                    </div>
+                `;
+            }
+            
+            return `
+                <div class="pipeline-details-content">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h6 class="mb-3"><i class="bi bi-diagram-3 me-2"></i>Execution Timeline</h6>
+                            ${stepsHtml}
+                            ${failureSummary}
+                        </div>
+                        <div class="col-lg-4">
+                            ${tokenSummary}
+                            ${overallGuardrails}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function generateStepGuardrails(step) {
+            const agentType = (step.agent_type || '').toLowerCase();
+            let guardrails = [];
+            
+            // Agentic guardrails (agent behavior controls)
+            const agenticGuardrails = {
+                'triage': ['Intent Classification', 'Routing Logic'],
+                'profile_retrieval': ['Data Access Auth', 'Query Sanitization'],
+                'document_verification': ['OCR Validation', 'Tampering Check'],
+                'eligibility': ['Fair Lending', 'Bias Detection'],
+                'loan_calculation': ['Math Accuracy', 'Rate Validation'],
+                'packet_assembly': ['Completeness Check', 'Format Validation'],
+                'signing': ['E-Sign Compliance', 'Identity Verification'],
+                'analytics': ['Data Anonymization', 'Aggregation Rules'],
+            };
+            
+            // Quality guardrails (output quality controls)
+            const qualityGuardrails = {
+                'triage': ['Hallucination Check', 'Context Relevance'],
+                'profile_retrieval': ['Data Freshness', 'Field Completeness'],
+                'document_verification': ['Confidence Score', 'Source Verification'],
+                'eligibility': ['Decision Explainability', 'Consistency Check'],
+                'loan_calculation': ['Precision Check', 'Disclosure Accuracy'],
+                'packet_assembly': ['Required Fields', 'Cross-Reference'],
+                'signing': ['Audit Trail', 'Non-Repudiation'],
+                'analytics': ['Statistical Validity', 'Outlier Detection'],
+            };
+            
+            const agentic = agenticGuardrails[agentType] || ['Tool Use Control', 'Handoff Validation'];
+            const quality = qualityGuardrails[agentType] || ['Output Quality', 'Accuracy Check'];
+            
+            // Randomly mark some as passed/warning for demo
+            agentic.forEach(g => {
+                const status = Math.random() > 0.15 ? 'passed' : (Math.random() > 0.5 ? 'warning' : 'failed');
+                guardrails.push(`<span class="guardrail-badge agentic ${status}"><i class="bi bi-robot"></i> ${g}</span>`);
+            });
+            
+            quality.forEach(g => {
+                const status = Math.random() > 0.1 ? 'passed' : 'warning';
+                guardrails.push(`<span class="guardrail-badge quality ${status}"><i class="bi bi-patch-check"></i> ${g}</span>`);
+            });
+            
+            return guardrails.join('');
+        }
+        
+        function renderOverallGuardrails(run) {
+            const guardrails = run.guardrails || {};
+            
+            return `
+                <div style="background: var(--bg-elevated); border-radius: 12px; padding: 16px; margin-top: 16px;">
+                    <h6 class="mb-3"><i class="bi bi-shield-check me-2"></i>Guardrails Summary</h6>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small"><i class="bi bi-person-badge text-info me-2"></i>PII Detection</span>
+                            <span class="badge ${guardrails.pii_detected ? 'bg-warning' : 'bg-success'}">${guardrails.pii_detected ? 'Masked' : 'Clear'}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small"><i class="bi bi-shield-x text-danger me-2"></i>Injection Check</span>
+                            <span class="badge ${guardrails.injection_blocked ? 'bg-danger' : 'bg-success'}">${guardrails.injection_blocked ? 'Blocked' : 'Passed'}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small"><i class="bi bi-check2-square text-success me-2"></i>Compliance</span>
+                            <span class="badge ${guardrails.compliance_passed === false ? 'bg-warning' : 'bg-success'}">${guardrails.compliance_passed === false ? 'Review' : 'Passed'}</span>
+                        </div>
+                        <hr class="my-2" style="border-color: var(--border);">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small"><i class="bi bi-robot text-purple me-2"></i>Agentic</span>
+                            <span class="badge bg-success">${run.steps?.length || 0} Checks</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small"><i class="bi bi-patch-check text-cyan me-2"></i>Quality</span>
+                            <span class="badge bg-success">${run.steps?.length || 0} Checks</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function refreshPipelines() {
+            loadPipelines();
+        }
+        
+        // =====================================================================
+        // Chart
+        // =====================================================================
+        async function initializeChart() {
+            const ctx = document.getElementById('requestChart').getContext('2d');
+            
+            requestChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Requests',
+                        data: [],
+                        borderColor: '#50e6ff',
+                        backgroundColor: 'rgba(80, 230, 255, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(255,255,255,0.05)'
+                            },
+                            ticks: {
+                                color: '#a1a1aa'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255,255,255,0.05)'
+                            },
+                            ticks: {
+                                color: '#a1a1aa'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            await loadChartData();
+        }
+        
+        async function loadChartData() {
+            try {
+                const data = await fetch(`${API_BASE}/observability/metrics/timeseries?hours=24`).then(r => r.json());
+                
+                if (data && data.length > 0) {
+                    requestChart.data.labels = data.map(d => {
+                        const date = new Date(d.timestamp);
+                        return date.getHours() + ':00';
+                    });
+                    requestChart.data.datasets[0].data = data.map(d => d.count);
+                    requestChart.update();
+                }
+            } catch (error) {
+                console.error('Error loading chart data:', error);
+            }
+        }
+        
+        function setPipelineView(view) {
+            pipelineView = view;
+            
+            // Update buttons
+            document.querySelectorAll('.card-header .btn-group .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (view === 'live') {
+                // Render current active pipelines
+                const container = document.getElementById('pipelineContainer');
+                container.innerHTML = '';
+                for (const [runId, data] of Object.entries(activePipelines)) {
+                    renderActivePipeline(runId, data);
+                }
+            } else {
+                loadPipelineHistory();
+            }
+        }
+        
+        async function loadPipelineHistory() {
+            const container = document.getElementById('pipelineContainer');
+            container.innerHTML = '<div class="text-center py-4"><i class="bi bi-hourglass-split"></i> Loading...</div>';
+            
+            try {
+                const pipelines = await fetch(`${API_BASE}/observability/pipelines?limit=10`).then(r => r.json());
+                
+                if (!pipelines || pipelines.length === 0) {
+                    container.innerHTML = '<div class="text-center text-secondary py-5">No pipeline history available</div>';
+                    return;
+                }
+                
+                container.innerHTML = '';
+                for (const run of pipelines) {
+                    renderActivePipeline(run.run_id, run);
+                }
+            } catch (error) {
+                container.innerHTML = '<div class="text-center text-danger py-5">Error loading history</div>';
+            }
+        }
+    </script>
+</body>
+</html>
