@@ -40,9 +40,15 @@ This system demonstrates a **production-ready multi-agent AI architecture** for 
 
 ## 🏗 Architecture
 
+### Azure Architecture (Architecture Center Style)
+
+![Azure Architecture](docs/azure-architecture.svg)
+
+*Professional Azure architecture diagram with official Azure icons showing the complete deployment topology*
+
 ### Technical Architecture with Azure Services
 
-![Azure Architecture](docs/architecture.svg)
+![Detailed Architecture](docs/architecture.svg)
 
 *Complete Azure architecture showing all services, agents, guardrails, and data flow*
 
